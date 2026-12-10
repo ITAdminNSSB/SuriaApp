@@ -125,8 +125,8 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 
         <div class="time-filter-container">
             <div class="time-filter-buttons">
-                <button id="morningTimeBtn" class="time-filter-btn">Morning (6 AM - 10 AM)</button>
-                <button id="eveningTimeBtn" class="time-filter-btn">Night (7 PM - 9 PM)</button>
+                <button id="morningTimeBtn" class="time-filter-btn">Morning (4 AM - 10 AM)</button>
+                <button id="eveningTimeBtn" class="time-filter-btn">Night (4 PM - 9 PM)</button>
                 <button id="allTimeBtn" class="time-filter-btn active">All Times</button>
             </div>
         </div>
@@ -165,7 +165,7 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
             <i class="fas fa-utensils"></i>
             <span>View Orders</span>
         </a>
-        <a href="canteen_order_claim.html" class="nav-item">
+        <a href="canteen_order_claimed.html" class="nav-item">
             <i class="fas fa-clipboard-check"></i>
             <span>Claimed Orders</span>
         </a>   
@@ -211,10 +211,39 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
         const mainCanteenDepartments = ['HRA', 'FNA', 'MDO', 'BD&Project', 'SALES', 'PVD', 'SPECIAL PROJECT', 'QMS', 'QAQC', 'PE/LPS', 'MAINTENANCE', 'PROD', 'PPCL', 'SYNERGY', 'SGTSB'];
         const totalsdepart = [...mainCanteenDepartments];
 
+        // Increments on every fetch so a slow, older request can't overwrite newer results.
+        let fetchSeq = 0;
+
+        const normalize = (s) => String(s ?? '').trim().toUpperCase();
+
+        // "YYYY-MM-DD" -> local midnight (new Date("YYYY-MM-DD") would parse as UTC).
+        function parseLocalDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        // Same rule as canteen_invoice.html: anything mentioning Kristal is Subang Kristal,
+        // everything else (incl. orders saved without a location) is Pekan Subang.
+        function orderLocation(order) {
+            const raw = [order.location, order.locationName, order.canteenLocation]
+                .filter(Boolean).join(' ').toUpperCase();
+            return raw.includes('KRISTAL') ? 'SUBANG KRISTAL' : 'PEKAN SUBANG';
+        }
+
+        // Departments to show: dropdown wins, then whichever group button is active; null = all.
+        function activeDepartments() {
+            const selected = document.getElementById('departmentFilter').value;
+            if (selected) return [selected];
+            if (document.getElementById('stampingBtn').classList.contains('active')) return stampingDepartments;
+            if (document.getElementById('mainCanteenBtn').classList.contains('active')) return mainCanteenDepartments;
+            if (document.getElementById('totalBtn').classList.contains('active')) return totalsdepart;
+            return null;
+        }
+
         async function getClaimedOrders(selectedDate) {
-            const startOfDay = new Date(selectedDate);
+            const startOfDay = parseLocalDate(selectedDate);
             startOfDay.setHours(0, 0, 0, 0);
-            const endOfDay = new Date(selectedDate);
+            const endOfDay = parseLocalDate(selectedDate);
             endOfDay.setHours(23, 59, 59, 999);
 
             const claimedQuery = query(
@@ -269,10 +298,11 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
             document.querySelector('.order-table-container').insertAdjacentElement('beforebegin', totalElement);
         }
 
-        async function getOrdersByFilter(customDepartments = null) {
+        async function getOrdersByFilter() {
+            const seq = ++fetchSeq;
             try {
                 const selectedDate = document.getElementById('datePicker').value;
-                const selectedDepartment = document.getElementById('departmentFilter').value;
+                const departments = activeDepartments();
                 const selectedLocation = document.getElementById('locationFilter').value;
                 const morningTimeBtn = document.getElementById('morningTimeBtn');
                 const eveningTimeBtn = document.getElementById('eveningTimeBtn');
@@ -298,38 +328,36 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                     activeDietEmpIds.add(String(doc.data().employeeId).trim());
                 });
 
-                let timeStart = new Date(selectedDate);
-                let timeEnd = new Date(selectedDate);
+                // A newer filter change started while we were waiting: drop this result.
+                if (seq !== fetchSeq) return;
+
+                // Ordering windows (orderingfood.html isOrderingTime): 04:00-10:00 morning,
+                // 16:00-21:00 night. Split the day at noon so Morning + Night always = All.
+                let timeStart = parseLocalDate(selectedDate);
+                let timeEnd = parseLocalDate(selectedDate);
 
                 if (morningTimeBtn.classList.contains('active')) {
-                    timeStart.setHours(6, 0, 0, 0);
-                    timeEnd.setHours(10, 0, 0, 0);
+                    timeStart.setHours(0, 0, 0, 0);
+                    timeEnd.setHours(11, 59, 59, 999);
                 } else if (eveningTimeBtn.classList.contains('active')) {
-                    timeStart.setHours(19, 0, 0, 0);
-                    timeEnd.setHours(21, 0, 0, 0);
+                    timeStart.setHours(12, 0, 0, 0);
+                    timeEnd.setHours(23, 59, 59, 999);
                 } else {
                     timeStart.setHours(0, 0, 0, 0);
                     timeEnd.setHours(23, 59, 59, 999);
                 }
 
-                let q;
-                if (customDepartments) {
-                    q = query(ordersRef,
-                        where("department", "in", customDepartments),
-                        where("orderDate", ">=", Timestamp.fromDate(timeStart)),
-                        where("orderDate", "<=", Timestamp.fromDate(timeEnd))
-                    );
-                } else if (selectedDepartment) {
-                    q = query(ordersRef,
-                        where("department", "==", selectedDepartment),
-                        where("orderDate", ">=", Timestamp.fromDate(timeStart)),
-                        where("orderDate", "<=", Timestamp.fromDate(timeEnd))
-                    );
-                } else {
-                    q = query(ordersRef,
-                        where("orderDate", ">=", Timestamp.fromDate(timeStart)),
-                        where("orderDate", "<=", Timestamp.fromDate(timeEnd))
-                    );
+                // Query by date only; department is filtered below. A department + date query
+                // needs a composite Firestore index, and an empty "in" list (Stamping) throws.
+                const q = query(ordersRef,
+                    where("orderDate", ">=", Timestamp.fromDate(timeStart)),
+                    where("orderDate", "<=", Timestamp.fromDate(timeEnd))
+                );
+                const deptSet = departments ? new Set(departments.map(normalize)) : null;
+
+                if (window._currentUnsubscribe) {
+                    window._currentUnsubscribe();
+                    window._currentUnsubscribe = null;
                 }
 
                 const unsubscribe = onSnapshot(q, (querySnapshot) => {
@@ -340,16 +368,6 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                     let claimedCount = 0;
                     let claimedDietCount = 0;
                     let unclaimedDietCount = 0;
-
-                    if (querySnapshot.empty) {
-                        const newRow = orderTableBody.insertRow();
-                        const cell = newRow.insertCell(0);
-                        cell.colSpan = 7;
-                        cell.textContent = "No orders found for the selected criteria";
-                        cell.style.textAlign = "center";
-                        displayTotalOrders([], 0, 0, 0);
-                        return;
-                    }
 
                     // Create a Map to store unique orders by employee
                     const employeeOrders = new Map();
@@ -369,12 +387,15 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                     let sortedOrders = Array.from(employeeOrders.values())
                         .sort((a, b) => a.orderDate.toDate() - b.orderDate.toDate());
 
+                    // Apply Department Filter
+                    if (deptSet) {
+                        sortedOrders = sortedOrders.filter(order => deptSet.has(normalize(order.department)));
+                    }
+
                     // Apply Location Filter
                     if (selectedLocation) {
-                        const selLoc = selectedLocation.trim().toUpperCase();
-                        sortedOrders = sortedOrders.filter(order =>
-                            String(order.location || '').trim().toUpperCase() === selLoc
-                        );
+                        const selLoc = normalize(selectedLocation);
+                        sortedOrders = sortedOrders.filter(order => orderLocation(order) === selLoc);
                     }
 
                     // Grab the filter values
@@ -460,13 +481,21 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                         newRow.insertCell(6).textContent = displaySelection;
                     });
 
+                    if (orderNumber === 1) {
+                        const newRow = orderTableBody.insertRow();
+                        const cell = newRow.insertCell(0);
+                        cell.colSpan = 7;
+                        cell.textContent = "No orders found for the selected criteria";
+                        cell.style.textAlign = "center";
+                    }
+
                     // Display total orders with the separated diet counts
                     displayTotalOrders(sortedOrders, claimedCount, claimedDietCount, unclaimedDietCount);
+                }, (error) => {
+                    console.error("Error listening to orders:", error);
+                    alert("An error occurred while fetching orders. Please try again.");
                 });
 
-                if (window._currentUnsubscribe) {
-                    window._currentUnsubscribe();
-                }
                 window._currentUnsubscribe = unsubscribe;
 
             } catch (error) {
@@ -531,7 +560,7 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                 mainCanteenBtn.classList.remove('active');
                 totalBtn.classList.remove('active');
                 stampingBtn.classList.toggle('active');
-                getOrdersByFilter(stampingBtn.classList.contains('active') ? stampingDepartments : null);
+                getOrdersByFilter();
             });
 
             mainCanteenBtn.addEventListener('click', () => {
@@ -539,7 +568,7 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                 stampingBtn.classList.remove('active');
                 totalBtn.classList.remove('active');
                 mainCanteenBtn.classList.toggle('active');
-                getOrdersByFilter(mainCanteenBtn.classList.contains('active') ? mainCanteenDepartments : null);
+                getOrdersByFilter();
             });
 
             totalBtn.addEventListener('click', () => {
@@ -547,7 +576,7 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                 stampingBtn.classList.remove('active');
                 mainCanteenBtn.classList.remove('active');
                 totalBtn.classList.toggle('active');
-                getOrdersByFilter(totalBtn.classList.contains('active') ? totalsdepart : null);
+                getOrdersByFilter();
             });
 
             // Time filter buttons
