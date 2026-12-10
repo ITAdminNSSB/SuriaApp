@@ -69,6 +69,33 @@
             object-fit: contain;
         }
 
+        /* --- Logout Button (click handled by auth-guard.js via #logout-btn) --- */
+        .logout-btn {
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border: 1px solid #fecaca;
+            border-radius: 999px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .logout-btn:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
         .container {
             width: min(calc(100% - 32px), 960px);
             margin: 0 auto;
@@ -406,6 +433,8 @@
         @media (max-width: 768px) {
             .header { height: 62px; padding: 0 16px; }
             .header img { max-height: 38px; }
+            .logout-btn { right: 16px; padding: 9px 12px; }
+            .logout-btn span { display: none; }
             .container { padding-top: 84px; }
             .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
             .dashboard-card { padding: 20px 16px; }
@@ -423,6 +452,9 @@
     <!-- Header (Tanpa Back Button) -->
     <div class="header">
         <img src="pictures/new.png" alt="Company Logo">
+        <button type="button" id="logout-btn" class="logout-btn" title="Log Out" aria-label="Log Out">
+            <i class="fas fa-sign-out-alt"></i><span>Log Out</span>
+        </button>
     </div>
 
     <!-- Main Container -->
@@ -457,16 +489,10 @@
                 <p>Verify collected meals</p>
             </a>
 
-            <a href="canteencollector.html" class="dashboard-card c-collect">
-                <div class="icon-wrapper"><i class="fas fa-hand-holding-usd"></i></div>
-                <h3>Debt Collection</h3>
-                <p>Receive cash payments</p>
-            </a>
-
             <a href="orderingfoodscanner_TEST.html" class="dashboard-card c-collect">
                 <div class="icon-wrapper"><i class="fas fa-qrcode"></i></div>
                 <h3>Scan QR (Test)</h3>
-                <p>Test the QR scanning functionality</p>
+                <p>For testing purposes, do not use for scanning</p>
             </a>
         </div>
 
@@ -534,7 +560,6 @@
         <a href="canteen_order_view.html" class="nav-item"><i class="fas fa-list-alt"></i><span>Orders</span></a>
         <a href="orderingfoodscanner.html" class="nav-item"><i class="fas fa-qrcode"></i><span>Scan</span></a>
         <a href="canteen_order_claimed.html" class="nav-item"><i class="fas fa-clipboard-check"></i><span>Claimed</span></a>
-        <a href="canteencollector.html" class="nav-item"><i class="fas fa-hand-holding-usd"></i><span>Collection</span></a>
     </div>
 
     <!-- Firebase Scripts -->
