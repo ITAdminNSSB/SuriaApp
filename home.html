@@ -292,6 +292,27 @@
     .promo-card.secondary .promo-button { color: #334155; }
     .promo-button:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,.15); }
 
+    /* ----- Training Participation card (sits under the Gemba Walk card, same card language) ----- */
+    .train-card { background: linear-gradient(135deg, #1d4ed8, #3b82f6); padding: 22px; border-radius: 20px; min-height: 160px; color: white; margin: -12px 0 30px; display: flex; justify-content: space-between; align-items: center; gap: 14px; box-shadow: 0 4px 20px rgba(29,78,216,.18); position: relative; overflow: hidden; transition: all 0.3s ease; animation: fadeIn 0.6s ease-out forwards; width: 100%; }
+    .train-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(29,78,216,.25); }
+    .train-card::before { content: ''; position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+    .train-info { min-width: 0; position: relative; z-index: 2; }
+    .train-info h3 { font-size: 14px; font-weight: 500; opacity: 0.9; margin-bottom: 5px; }
+    .train-count { font-size: 32px; font-weight: 700; margin-bottom: 5px; line-height: 1.1; }
+    .train-count small { font-size: 14px; font-weight: 500; opacity: 0.85; }
+    .train-status { font-size: 12px; opacity: 0.85; line-height: 1.5; }
+    .train-status strong { font-weight: 700; }
+    .train-side { display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 2; flex: 0 0 auto; }
+    .train-ring { position: relative; width: 72px; height: 72px; }
+    .train-ring svg { width: 72px; height: 72px; transform: rotate(-90deg); }
+    .train-ring .ring-track { fill: none; stroke: rgba(255,255,255,0.25); stroke-width: 7; }
+    .train-ring .ring-fill { fill: none; stroke: #ffffff; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+    .train-ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; line-height: 1; }
+    .train-ring-label small { font-size: 9px; font-weight: 500; opacity: .85; margin-top: 2px; }
+    .train-btn { background: white; color: #1d4ed8; border: none; padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.1); white-space: nowrap; }
+    .train-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+    @media (max-width: 360px) { .train-card { padding: 18px 16px; } .train-count { font-size: 26px; } .train-ring, .train-ring svg { width: 60px; height: 60px; } }
+
     /* ----- NEW "Back" button style (minimal, placed top-left inside .creative-header) ----- */
     .back-btn {
       display: inline-flex;
@@ -490,6 +511,26 @@
       </div>
     </div>
 
+    <!-- Training Participation: the logged-in employee's own attended sessions (live from training_attendance) -->
+    <div class="train-card" id="trainCard" aria-live="polite">
+      <div class="train-info">
+        <h3>📚 Training Participation</h3>
+        <div class="train-count"><span id="train-attended">–</span> <small id="train-attended-label">sessions attended</small></div>
+        <p class="train-status" id="train-status">Loading your training record…</p>
+        <p class="train-status" id="train-hours" style="margin-top:3px;"></p>
+      </div>
+      <div class="train-side">
+        <div class="train-ring" role="img" id="train-ring" aria-label="Training participation loading">
+          <svg viewBox="0 0 72 72" aria-hidden="true">
+            <circle class="ring-track" cx="36" cy="36" r="30"></circle>
+            <circle class="ring-fill" id="train-ring-fill" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle>
+          </svg>
+          <span class="train-ring-label" aria-hidden="true"><span id="train-pct">–</span><small>participation</small></span>
+        </div>
+        <button onclick="window.location.href='training_attendance.html'" class="train-btn">✅ Check In</button>
+      </div>
+    </div>
+
     <div class="promo-section">
       <h2 class="section-title" data-translate="cancelOrderRefundOption">Cancel order/Refund option</h2>
       <div class="promo-cards" style="grid-template-columns:1fr;">
@@ -532,7 +573,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
     import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
     import { translations, initializeWithDetection, changeLanguage } from './translation.js';
 
@@ -592,10 +633,118 @@
             completedRoutesElement.innerText = data.completedRoutes || 0;
           }
         });
+
+        startTrainingParticipation(user.uid);
       } else {
         window.location.replace("login_pg.html");
       }
     });
+
+    /* =====================================================================
+       Training participation (employee's own record)
+       - Numerator: distinct trainings this user checked in to (training_attendance, userId == uid).
+       - Denominator: trainings held this year up to today (trainings collection, cancelled excluded).
+       computeTrainingParticipation() is a pure function on purpose: a future merit module can reuse it
+       (same inputs, any date range) without touching this card. The latest result is also published
+       on window.suriaTrainingParticipation and as a 'suria:training-participation' event.
+       ===================================================================== */
+    function localYmd(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function computeTrainingParticipation({ attendance, trainings, from, to }) {
+      const isCancelled = (t) => String(t.status || 'active') === 'cancelled';
+      const byId = new Map(trainings.map(t => [t.id, t]));
+      const held = trainings.filter(t => !isCancelled(t) && t.dateString && t.dateString >= from && t.dateString <= to);
+      const sessions = new Map(); // trainingId -> session (one per training, so duplicate check-ins count once)
+      attendance.forEach(r => {
+        const date = String(r.trainingDate || '');
+        if (!date || date < from || date > to) return;
+        const id = r.trainingId || `legacy:${r.trainingName}|${date}`;
+        const training = byId.get(id);
+        if (training && isCancelled(training)) return;
+        if (sessions.has(id)) return;
+        sessions.set(id, {
+          trainingId: id,
+          name: r.trainingName || (training && training.name) || 'Training',
+          date,
+          category: r.category || (training && training.category) || '',
+          minutes: Number(r.durationMinutes) || Number(training && training.durationMinutes) || 0
+        });
+      });
+      const list = Array.from(sessions.values()).sort((a, b) => b.date.localeCompare(a.date));
+      const attended = list.length;
+      const conducted = held.length;
+      return {
+        from, to, attended, conducted,
+        rate: conducted ? Math.min(100, (attended / conducted) * 100) : null,
+        totalMinutes: list.reduce((n, s) => n + s.minutes, 0),
+        sessions: list
+      };
+    }
+
+    function renderTrainingCard(result) {
+      const year = result.from.slice(0, 4);
+      document.getElementById('train-attended').textContent = result.attended;
+      document.getElementById('train-attended-label').textContent = result.attended === 1 ? 'session attended' : 'sessions attended';
+      document.getElementById('train-status').innerHTML = result.conducted
+        ? `Out of <strong>${result.conducted}</strong> training session${result.conducted === 1 ? '' : 's'} held in ${year}`
+        : `No training sessions held yet in ${year}`;
+      const hours = result.totalMinutes / 60;
+      document.getElementById('train-hours').textContent = result.attended ? `⏱️ ${hours.toFixed(1)} training hours this year` : 'Check in at your next training to start your record';
+      const pct = result.rate === null ? null : Math.round(result.rate);
+      document.getElementById('train-pct').textContent = pct === null ? '–' : `${pct}%`;
+      const circumference = 2 * Math.PI * 30;
+      document.getElementById('train-ring-fill').style.strokeDashoffset = String(circumference * (1 - (pct || 0) / 100));
+      document.getElementById('train-ring').setAttribute('aria-label', pct === null
+        ? 'Training participation not available yet'
+        : `${pct}% participation: ${result.attended} of ${result.conducted} sessions this year`);
+    }
+
+    function renderTrainingError() {
+      document.getElementById('train-attended').textContent = '–';
+      document.getElementById('train-status').textContent = "Couldn't load your training record. Please refresh to try again.";
+      document.getElementById('train-hours').textContent = '';
+    }
+
+    function startTrainingParticipation(uid) {
+      const now = new Date();
+      const from = `${now.getFullYear()}-01-01`;
+      let trainings = null;
+      let loadingTrainings = null;
+
+      async function loadTrainings() {
+        const to = localYmd(new Date());
+        const snap = await getDocs(query(collection(db, 'trainings'), where('dateString', '>=', from), where('dateString', '<=', to)));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        trainings = list;
+      }
+
+      // Live: updates as soon as a check-in for this user is recorded or changed.
+      onSnapshot(query(collection(db, 'training_attendance'), where('userId', '==', uid)), async (snap) => {
+        try {
+          const attendance = [];
+          snap.forEach(d => attendance.push({ id: d.id, ...d.data() }));
+          // Reload the trainings list when a check-in refers to a training we haven't seen (e.g. one held today).
+          const known = trainings ? new Set(trainings.map(t => t.id)) : null;
+          if (!trainings || attendance.some(r => r.trainingId && String(r.trainingDate || '') >= from && !known.has(r.trainingId))) {
+            loadingTrainings = loadingTrainings || loadTrainings().finally(() => { loadingTrainings = null; });
+            await loadingTrainings;
+          }
+          const result = computeTrainingParticipation({ attendance, trainings, from, to: localYmd(new Date()) });
+          renderTrainingCard(result);
+          window.suriaTrainingParticipation = result;
+          window.dispatchEvent(new CustomEvent('suria:training-participation', { detail: result }));
+        } catch (err) {
+          console.error('Training participation failed:', err);
+          renderTrainingError();
+        }
+      }, (err) => {
+        console.error('Training attendance listener failed:', err);
+        renderTrainingError();
+      });
+    }
 
     let typeTimer;
     function triggerTypewriter(lang) {
