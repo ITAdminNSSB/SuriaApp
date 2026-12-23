@@ -36,16 +36,83 @@
         .btn-reset:hover { background: #e2e8f0; }
         .btn-export { padding: 10px 25px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
         .btn-export:hover { background: #059669; transform: translateY(-1px); }
+        .btn-export.secondary { background: white; color: #047857; border: 2px solid #a7f3d0; }
+        .btn-export.secondary:hover { background: #ecfdf5; }
         
         /* Stats Cards */
-        .stats-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .stats-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px; margin-bottom: 25px; }
         .stat-card { background: white; border-radius: 12px; padding: 20px 25px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); border-left: 4px solid #3b82f6; }
         .stat-card .stat-number { font-size: 2rem; font-weight: 700; color: #1a1d3a; }
         .stat-card .stat-label { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
+        .stat-card .stat-sub { font-size: 0.75rem; color: #94a3b8; margin-top: 6px; }
         .stat-card.green { border-left-color: #10b981; }
         .stat-card.purple { border-left-color: #8b5cf6; }
         .stat-card.orange { border-left-color: #f59e0b; }
         .stat-card.blue { border-left-color: #3b82f6; }
+        .stat-card.navy { border-left-color: #1a1d3a; }
+        .stat-card.teal { border-left-color: #14b8a6; }
+        .rate-track { height: 8px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+        .rate-fill { height: 100%; border-radius: 6px; background: #3b82f6; transition: width .4s ease; }
+        
+        /* Panels */
+        .panel { background: white; border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); padding: 20px; }
+        .panel h3 { color: #1a1d3a; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+        .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        .panel-head .hint { color: #64748b; font-size: 0.85rem; }
+        .insight-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; margin-bottom: 25px; }
+        .insight-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+        
+        /* Monthly trend chart */
+        .trend { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end; height: 200px; padding: 10px 0 0; border-bottom: 1px solid #e2e8f0; position: relative; }
+        .trend-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; min-width: 0; outline: none; cursor: default; }
+        .trend-bar { width: min(28px, 70%); background: #3b82f6; border-radius: 4px 4px 0 0; min-height: 2px; transition: height .4s ease, background .15s; }
+        .trend-col.is-zero .trend-bar { background: #e2e8f0; }
+        .trend-col:hover .trend-bar, .trend-col:focus-visible .trend-bar { background: #1d4ed8; }
+        .trend-value { font-size: 0.72rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .trend-tip { position: absolute; bottom: calc(100% - 4px); left: 50%; transform: translateX(-50%); background: #1a1d3a; color: white; font-size: 0.75rem; padding: 6px 9px; border-radius: 8px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 5; line-height: 1.4; }
+        .trend-col:hover .trend-tip, .trend-col:focus-visible .trend-tip { opacity: 1; }
+        .trend-col:first-child .trend-tip { left: 0; transform: none; }
+        .trend-col:last-child .trend-tip { left: auto; right: 0; transform: none; }
+        .trend-labels { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+        .trend-labels span { text-align: center; font-size: 0.72rem; color: #64748b; font-weight: 600; }
+        .table-toggle { margin-top: 12px; font-size: 0.85rem; color: #475569; }
+        .table-toggle summary { cursor: pointer; font-weight: 600; color: #1a1d3a; }
+        .mini-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; }
+        .mini-table th, .mini-table td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+        .mini-table th { color: #334155; background: #f8fafc; }
+        
+        /* Highlights */
+        .highlight { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; background: #f8fafc; }
+        .highlight-icon { width: 38px; height: 38px; border-radius: 10px; background: #e0e7ff; color: #1a1d3a; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+        .highlight-body { min-width: 0; }
+        .highlight-title { font-size: 0.78rem; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+        .highlight-main { font-weight: 700; color: #1a1d3a; margin-top: 2px; overflow-wrap: anywhere; }
+        .highlight-sub { font-size: 0.82rem; color: #64748b; margin-top: 2px; }
+        .rank-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .rank-list li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; }
+        .rank-num { width: 24px; height: 24px; border-radius: 50%; background: #e2e8f0; color: #1a1d3a; font-weight: 700; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+        .rank-list li:first-child .rank-num { background: #1a1d3a; color: white; }
+        .rank-name { flex: 1; min-width: 0; color: #334155; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rank-name small { display: block; font-weight: 500; color: #94a3b8; font-size: 0.75rem; }
+        .rank-value { font-weight: 700; color: #1a1d3a; white-space: nowrap; font-size: 0.85rem; }
+        .empty-note { color: #94a3b8; font-size: 0.88rem; padding: 6px 0; }
+        
+        /* Attendance percentage bars + status */
+        .pct-cell { min-width: 170px; }
+        .pct-row { display: flex; align-items: center; gap: 10px; }
+        .pct-track { flex: 1; height: 8px; background: #e2e8f0; border-radius: 6px; overflow: hidden; min-width: 70px; }
+        .pct-fill { height: 100%; border-radius: 6px; }
+        .pct-num { font-weight: 700; color: #1a1d3a; min-width: 44px; text-align: right; }
+        .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+        .status-good { background: #d1fae5; color: #047857; }
+        .status-fair { background: #fef3c7; color: #92400e; }
+        .status-low { background: #fee2e2; color: #b91c1c; }
+        .status-na { background: #f1f5f9; color: #64748b; }
+        .fill-good { background: #10b981; } .fill-fair { background: #f59e0b; } .fill-low { background: #ef4444; }
+        .low-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .low-list li { display: flex; justify-content: space-between; gap: 10px; font-size: 0.86rem; padding: 8px 10px; border-radius: 10px; background: #fef2f2; }
+        .low-list .low-name { color: #334155; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+        .low-list .low-name small { display: block; color: #94a3b8; font-weight: 500; }
         
         /* Table Section */
         .table-wrapper { background: white; border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); padding: 20px; overflow-x: auto; }
@@ -57,11 +124,15 @@
         th { text-align: left; padding: 12px 15px; font-weight: 600; color: #334155; white-space: nowrap; }
         td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; color: #475569; }
         tr:hover { background: #f8fafc; }
+        th.num, td.num { text-align: right; }
         .no-data { text-align: center; padding: 40px 20px; color: #94a3b8; }
         .no-data i { font-size: 3rem; display: block; margin-bottom: 15px; color: #cbd5e0; }
+        .sessions-panel { margin-bottom: 25px; }
+        .cat-chip { background: #f1f5f9; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap; }
+        .legend-row { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: #64748b; }
         
         /* Department Breakdown */
-        .dept-breakdown { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); margin-top: 25px; }
+        .dept-breakdown { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); margin-bottom: 25px; }
         .dept-breakdown h4 { color: #1a1d3a; margin-bottom: 15px; font-size: 1rem; }
         .dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
         .dept-item { display: flex; justify-content: space-between; padding: 8px 12px; background: #f8fafc; border-radius: 6px; font-size: 0.9rem; }
@@ -73,28 +144,23 @@
         .loading-spinner i { font-size: 2rem; color: #3b82f6; animation: spin 1s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         
-        /* Modal */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); padding: 20px; }
-        .modal-overlay.active { display: flex; }
-        .modal-content { background: white; width: 100%; max-width: 350px; border-radius: 16px; padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 15px; }
-        .modal-header h3 { color: #1a1d3a; font-size: 1.2rem; }
-        .close-modal { background: none; border: none; font-size: 1.5rem; color: #94a3b8; cursor: pointer; transition: color 0.2s; }
-        .close-modal:hover { color: #ef4444; }
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-weight: 600; color: #334155; margin-bottom: 8px; font-size: 0.9rem; }
-        .form-group input { width: 100%; padding: 12px 15px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 1rem; transition: all 0.2s; }
-        .form-group input:focus { outline: none; border-color: #1a1d3a; }
-        .btn-save { width: 100%; background: #1a1d3a; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: all 0.2s; margin-top: 10px; }
-        .btn-save:hover { background: #2a2e5a; }
+        [hidden] { display: none !important; }
         
+        @media (max-width: 960px) {
+            .insight-grid { grid-template-columns: minmax(0, 1fr); }
+        }
         @media (max-width: 768px) {
             .filter-grid { grid-template-columns: 1fr; }
             .filter-actions { flex-wrap: wrap; }
-            .stats-wrapper { grid-template-columns: 1fr 1fr; }
+            .stats-wrapper { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .stat-card { padding: 15px; }
             .stat-card .stat-number { font-size: 1.5rem; }
             table { font-size: 0.8rem; }
             th, td { padding: 8px 10px; }
+            .trend { height: 160px; gap: 3px; }
+            .trend-labels { gap: 3px; }
+            .trend-value { display: none; }
+            .trend-labels span { font-size: 0.62rem; }
         }
         @media print {
             .top-nav, .filter-wrapper, .btn-export, .no-print { display: none !important; }
@@ -106,30 +172,36 @@
     <!-- Navigation -->
     <div class="top-nav">
         <div class="nav-left">
-            <button class="back-button" onclick="window.location.href='calendar.html'"><i class="fas fa-arrow-left"></i></button>
+            <button class="back-button" onclick="window.location.href='calendar.html'" aria-label="Back to calendar"><i class="fas fa-arrow-left"></i></button>
             <div class="nav-title">Training Records</div>
         </div>
         <div class="nav-right">
-            <span class="nav-badge"><i class="fas fa-lock"></i> Admin</span>
+            <span class="nav-badge"><i class="fas fa-chart-bar"></i> Records</span>
         </div>
     </div>
 
-    <div class="container">
+    <!-- Signing in -->
+    <div class="loading-spinner" id="accessChecking" style="display:block">
+        <i class="fas fa-spinner"></i>
+        <p>Loading...</p>
+    </div>
+
+    <div class="container" id="dashboard" hidden>
         <!-- Filters -->
         <div class="filter-wrapper">
             <div class="filter-grid">
                 <div class="filter-group">
-                    <label><i class="far fa-calendar-alt"></i> Month</label>
+                    <label for="filterMonth"><i class="far fa-calendar-alt"></i> Month</label>
                     <select id="filterMonth">
                         <!-- Will be populated by JavaScript -->
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label><i class="far fa-calendar-check"></i> Date</label>
+                    <label for="filterDate"><i class="far fa-calendar-check"></i> Date</label>
                     <input type="date" id="filterDate">
                 </div>
                 <div class="filter-group">
-                    <label><i class="fas fa-building"></i> Department</label>
+                    <label for="filterDepartment"><i class="fas fa-building"></i> Department</label>
                     <select id="filterDepartment">
                         <option value="">All Departments</option>
                         <option value="HRA">HRA</option>
@@ -150,14 +222,14 @@
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label><i class="fas fa-tag"></i> Training Name</label>
+                    <label for="filterTraining"><i class="fas fa-tag"></i> Training Name</label>
                     <select id="filterTraining">
                         <option value="">All Trainings</option>
                     </select>
                 </div>
                 <div class="filter-actions">
                     <button class="btn-filter" onclick="applyFilters()"><i class="fas fa-search"></i> Apply</button>
-                    <button class="btn-reset" onclick="resetFilters()"><i class="fas fa-undo"></i></button>
+                    <button class="btn-reset" onclick="resetFilters()" aria-label="Reset filters"><i class="fas fa-undo"></i></button>
                     <button class="btn-export" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> Export</button>
                 </div>
             </div>
@@ -165,21 +237,36 @@
 
         <!-- Stats -->
         <div class="stats-wrapper">
+            <div class="stat-card navy">
+                <div class="stat-number" id="statSessions">0</div>
+                <div class="stat-label"><i class="fas fa-chalkboard-teacher"></i> Sessions Conducted</div>
+                <div class="stat-sub" id="statSessionsSub"></div>
+            </div>
             <div class="stat-card blue">
-                <div class="stat-number" id="totalAttendees">0</div>
-                <div class="stat-label"><i class="fas fa-users"></i> Total Staff Trained</div>
+                <div class="stat-number" id="statAttendance">0</div>
+                <div class="stat-label"><i class="fas fa-user-check"></i> Total Attendance</div>
+                <div class="stat-sub">Check-ins recorded</div>
+            </div>
+            <div class="stat-card purple">
+                <div class="stat-number" id="statStaff">0</div>
+                <div class="stat-label"><i class="fas fa-users"></i> Staff Trained</div>
+                <div class="stat-sub">Unique employees</div>
+            </div>
+            <div class="stat-card teal">
+                <div class="stat-number" id="statRate">–</div>
+                <div class="stat-label"><i class="fas fa-percentage"></i> Overall Attendance Rate</div>
+                <div class="rate-track" aria-hidden="true"><div class="rate-fill" id="statRateBar" style="width:0%"></div></div>
+                <div class="stat-sub" id="statRateSub"></div>
             </div>
             <div class="stat-card green">
                 <div class="stat-number" id="totalHours">0h</div>
                 <div class="stat-label"><i class="fas fa-clock"></i> Total Training Hours</div>
-            </div>
-            <div class="stat-card purple">
-                <div class="stat-number" id="totalTrainings">0</div>
-                <div class="stat-label"><i class="fas fa-chalkboard-teacher"></i> Total Sessions</div>
+                <div class="stat-sub">Sum of all check-ins</div>
             </div>
             <div class="stat-card orange">
                 <div class="stat-number" id="avgHours">0h</div>
-                <div class="stat-label"><i class="fas fa-chart-line"></i> Avg Hours / Person</div>
+                <div class="stat-label"><i class="fas fa-chart-line"></i> Avg Hours / Staff</div>
+                <div class="stat-sub">Per unique employee</div>
             </div>
         </div>
 
@@ -188,6 +275,67 @@
             <i class="fas fa-spinner"></i>
             <p>Loading records...</p>
         </div>
+
+        <!-- Insights -->
+        <div class="insight-grid" id="insights">
+            <section class="panel" aria-labelledby="trendTitle">
+                <div class="panel-head">
+                    <h3 id="trendTitle"><i class="fas fa-chart-column"></i> Monthly Training Participation</h3>
+                    <span class="hint">Check-ins per month · last 12 months<span id="trendDeptHint"></span></span>
+                </div>
+                <div id="trendChart"></div>
+                <details class="table-toggle">
+                    <summary>View as table</summary>
+                    <div id="trendTable"></div>
+                </details>
+            </section>
+            <div class="insight-side">
+                <section class="panel" aria-labelledby="hlTitle">
+                    <div class="panel-head"><h3 id="hlTitle"><i class="fas fa-trophy"></i> Highlights</h3></div>
+                    <div id="highlightBox"></div>
+                </section>
+                <section class="panel" aria-labelledby="topTitle">
+                    <div class="panel-head"><h3 id="topTitle"><i class="fas fa-medal"></i> Top Participants</h3><span class="hint">by sessions attended</span></div>
+                    <div id="topParticipants"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Per-session attendance -->
+        <section class="table-wrapper sessions-panel" aria-labelledby="sessTitle">
+            <div class="table-header">
+                <h3 id="sessTitle"><i class="fas fa-clipboard-list"></i> Training Session Attendance</h3>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                    <span class="record-count" id="sessionCount">0 sessions</span>
+                    <button class="btn-export secondary no-print" onclick="exportSessions()"><i class="fas fa-file-csv"></i> Export sessions</button>
+                </div>
+            </div>
+            <div class="legend-row" style="margin-bottom:12px">
+                <span><span class="status-pill status-good"><i class="fas fa-check-circle"></i> Good</span> 80% and above</span>
+                <span><span class="status-pill status-fair"><i class="fas fa-minus-circle"></i> Fair</span> 50–79%</span>
+                <span><span class="status-pill status-low"><i class="fas fa-exclamation-circle"></i> Low</span> below 50%</span>
+                <span>· Expected = "Number of attendees" set on the training, otherwise its seat limit.</span>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Training Session</th>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th class="num">Expected</th>
+                            <th class="num">Attended</th>
+                            <th class="num">Did Not Attend</th>
+                            <th id="deptColHead" class="num" hidden>From Dept.</th>
+                            <th>Attendance %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionBody">
+                        <tr><td colspan="8" class="no-data"><i class="fas fa-inbox"></i> No sessions found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <!-- Department Breakdown -->
         <div class="dept-breakdown" id="deptBreakdown">
@@ -225,112 +373,90 @@
         </div>
     </div>
 
-    <!-- Password Modal -->
-    <div class="modal-overlay" id="passwordModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3><i class="fas fa-lock"></i> Admin Access</h3>
-                <button class="close-modal" onclick="closePasswordModal()"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="form-group">
-                <label>Please enter the admin password:</label>
-                <input type="password" id="adminPasswordInput" placeholder="Enter password...">
-            </div>
-            <button class="btn-save" onclick="verifyPassword()"><i class="fas fa-check"></i> Verify</button>
-        </div>
-    </div>
-
     <script type="module">
         import { auth, db } from './firebaseConfig.js';
-        import { collection, getDocs, query, orderBy, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+        import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
         import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
 
         let currentUser = null;
         let allAttendance = [];
         let allTrainings = [];
         let filteredData = [];
-        let isAdmin = false;
+        let sessionRows = [];
 
-        // ----- Password Protection -----
-        window.openPasswordModal = function() {
-            document.getElementById('passwordModal').classList.add('active');
-            document.getElementById('adminPasswordInput').value = '';
-            document.getElementById('adminPasswordInput').focus();
-        };
-
-        window.closePasswordModal = function() {
-            document.getElementById('passwordModal').classList.remove('active');
-        };
-
-        window.verifyPassword = function() {
-            const pwd = document.getElementById('adminPasswordInput').value;
-            if (pwd === "suriaadmin") {
-                isAdmin = true;
-                closePasswordModal();
-                loadData();
-            } else {
-                alert("❌ Incorrect password.");
-                document.getElementById('adminPasswordInput').value = '';
-                document.getElementById('adminPasswordInput').focus();
-            }
-        };
-
-        document.getElementById('adminPasswordInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                verifyPassword();
-            }
+        // ----- Access -----
+        // No password: every signed-in user can open Training Records. Not signed in -> login page.
+        onAuthStateChanged(auth, (user) => {
+            if (!user) { window.location.replace("login_pg.html"); return; }
+            currentUser = user;
+            document.getElementById('accessChecking').style.display = 'none';
+            document.getElementById('dashboard').hidden = false;
+            loadData();
         });
 
-        // ----- Auth Check -----
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                currentUser = user;
-                try {
-                    const userDoc = await getDoc(doc(db, 'users', user.uid));
-                    if (userDoc.exists()) {
-                        const data = userDoc.data();
-                        if (data.role === 'admin' || data.isAdmin === true) {
-                            isAdmin = true;
-                            loadData();
-                        } else {
-                            openPasswordModal();
-                        }
-                    } else {
-                        openPasswordModal();
-                    }
-                } catch (error) {
-                    console.error('Error checking admin status:', error);
-                    openPasswordModal();
-                }
-            } else {
-                window.location.replace("login_pg.html");
+        // ----- Helpers -----
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        function todayStr() {
+            const n = new Date();
+            return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+        }
+        // Minutes for one attendance record (stored duration, else start/end).
+        function recordMinutes(record) {
+            if (record.durationMinutes) return Number(record.durationMinutes) || 0;
+            if (record.startTime && record.endTime) {
+                const start = new Date(`2000-01-01T${record.startTime}`);
+                const end = new Date(`2000-01-01T${record.endTime}`);
+                const diff = (end - start) / 60000;
+                if (diff > 0) return diff;
             }
-        });
+            return 0;
+        }
+        // One person = Firebase uid, else staff ID, else name.
+        const personKey = (r) => r.userId || (r.staffId ? 'sid:' + String(r.staffId).toUpperCase() : 'name:' + String(r.fullName || '').toLowerCase());
+        // Older attendance records may lack trainingId: match them to a training by name + date.
+        function recordTrainingId(r) {
+            if (r.trainingId) return r.trainingId;
+            const t = allTrainings.find(t => t.name === r.trainingName && t.dateString === r.trainingDate);
+            return t ? t.id : `legacy:${r.trainingName}|${r.trainingDate}`;
+        }
+        // Expected headcount: "Number of attendees" entered on the training, else its seat limit.
+        function expectedOf(t) {
+            const a = parseInt(t.attendeesCount, 10);
+            if (a > 0) return { value: a, source: 'expected' };
+            const s = parseInt(t.seatLimit, 10);
+            if (s > 0) return { value: s, source: 'seats' };
+            return { value: 0, source: 'none' };
+        }
+        function statusOf(pct) {
+            if (pct === null) return { cls: 'na', label: 'No target', icon: 'fa-question-circle' };
+            if (pct >= 80) return { cls: 'good', label: 'Good', icon: 'fa-check-circle' };
+            if (pct >= 50) return { cls: 'fair', label: 'Fair', icon: 'fa-minus-circle' };
+            return { cls: 'low', label: 'Low', icon: 'fa-exclamation-circle' };
+        }
+        const fmtPct = (p) => p === null ? '–' : `${Math.round(p)}%`;
+        const fmtHours = (mins) => `${(mins / 60).toFixed(1)}h`;
+        function inDateScope(dateString, month, date) {
+            if (!dateString) return !month && !date;
+            if (month && !dateString.startsWith(month)) return false;
+            if (date && dateString !== date) return false;
+            return true;
+        }
 
         // ----- Load Data -----
         async function loadData() {
             showLoading(true);
             try {
-                // Load all attendance records
-                const attQuery = query(collection(db, 'training_attendance'), orderBy("trainingDate", "desc"));
-                const attSnap = await getDocs(attQuery);
+                const [attSnap, trainSnap] = await Promise.all([
+                    getDocs(query(collection(db, 'training_attendance'), orderBy("trainingDate", "desc"))),
+                    getDocs(query(collection(db, 'trainings'), orderBy("dateString", "desc")))
+                ]);
                 allAttendance = [];
-                attSnap.forEach(doc => allAttendance.push({ id: doc.id, ...doc.data() }));
-
-                // Load all trainings for dropdown
-                const trainQuery = query(collection(db, 'trainings'), orderBy("dateString", "desc"));
-                const trainSnap = await getDocs(trainQuery);
+                attSnap.forEach(d => allAttendance.push({ id: d.id, ...d.data() }));
                 allTrainings = [];
-                trainSnap.forEach(doc => allTrainings.push({ id: doc.id, ...doc.data() }));
+                trainSnap.forEach(d => allTrainings.push({ id: d.id, ...d.data() }));
 
-                // Populate month filter
                 populateMonthFilter();
-                // Populate training filter
-                populateTrainingFilter();
-                // Set default filters
                 setDefaultFilters();
-                // Apply filters
                 applyFilters();
             } catch (error) {
                 console.error('Error loading data:', error);
@@ -340,19 +466,14 @@
             }
         }
 
-        // ----- Populate Month Filter -----
+        // ----- Populate Month Filter (attendance + training months) -----
         function populateMonthFilter() {
             const monthSelect = document.getElementById('filterMonth');
             const months = new Set();
-            allAttendance.forEach(record => {
-                if (record.trainingDate) {
-                    const month = record.trainingDate.substring(0, 7);
-                    months.add(month);
-                }
-            });
-            
+            allAttendance.forEach(r => { if (r.trainingDate) months.add(r.trainingDate.substring(0, 7)); });
+            allTrainings.forEach(t => { if (t.dateString && t.dateString <= todayStr()) months.add(t.dateString.substring(0, 7)); });
+
             const sortedMonths = Array.from(months).sort((a, b) => b.localeCompare(a));
-            
             monthSelect.innerHTML = '<option value="">All Months</option>';
             sortedMonths.forEach(month => {
                 const [year, monthNum] = month.split('-');
@@ -362,14 +483,15 @@
                 option.textContent = `${monthName} ${year}`;
                 monthSelect.appendChild(option);
             });
-
+            selectDefaultMonth();
+        }
+        function selectDefaultMonth() {
+            const monthSelect = document.getElementById('filterMonth');
             const now = new Date();
             const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-            if (sortedMonths.includes(currentMonth)) {
-                monthSelect.value = currentMonth;
-            } else if (sortedMonths.length > 0) {
-                monthSelect.value = sortedMonths[0];
-            }
+            if (monthSelect.querySelector(`option[value="${currentMonth}"]`)) monthSelect.value = currentMonth;
+            else if (monthSelect.options.length > 1) monthSelect.value = monthSelect.options[1].value;
+            else monthSelect.value = '';
         }
 
         // ----- Populate Training Filter (based on month and date) -----
@@ -378,53 +500,30 @@
             const date = document.getElementById('filterDate').value;
             const trainingSelect = document.getElementById('filterTraining');
             const currentValue = trainingSelect.value;
-            
-            // Get trainings that exist in the selected month/date
-            const trainingsInScope = new Set();
-            allAttendance.forEach(record => {
-                let match = true;
-                if (month && record.trainingDate) {
-                    if (!record.trainingDate.startsWith(month)) match = false;
-                }
-                if (date && record.trainingDate !== date) match = false;
-                if (match && record.trainingName) {
-                    trainingsInScope.add(record.trainingName);
-                }
-            });
-            
+
+            const names = new Set();
+            allAttendance.forEach(r => { if (r.trainingName && inDateScope(r.trainingDate, month, date)) names.add(r.trainingName); });
+            allTrainings.forEach(t => { if (t.name && (t.status || 'active') !== 'cancelled' && inDateScope(t.dateString, month, date)) names.add(t.name); });
+
             trainingSelect.innerHTML = '<option value="">All Trainings</option>';
-            Array.from(trainingsInScope).sort().forEach(name => {
+            Array.from(names).sort().forEach(name => {
                 const option = document.createElement('option');
                 option.value = name;
                 option.textContent = name;
                 trainingSelect.appendChild(option);
             });
-            
-            if (Array.from(trainingsInScope).includes(currentValue)) {
-                trainingSelect.value = currentValue;
-            }
+            if (names.has(currentValue)) trainingSelect.value = currentValue;
         }
 
-        // ----- Set Default Filters -----
         function setDefaultFilters() {
             document.getElementById('filterDate').value = '';
             document.getElementById('filterDepartment').value = '';
             onMonthChange();
         }
 
-        // ----- Month/Date Change - Update Training List -----
-        window.onMonthChange = function() {
-            populateTrainingFilter();
-        };
-
-        // ----- Department Change - Update Training List -----
-        window.onDepartmentChange = function() {
-            // Just re-apply filters
-        };
-
+        window.onMonthChange = function() { populateTrainingFilter(); };
         document.getElementById('filterMonth').addEventListener('change', onMonthChange);
         document.getElementById('filterDate').addEventListener('change', onMonthChange);
-        document.getElementById('filterDepartment').addEventListener('change', onDepartmentChange);
 
         // ----- Apply Filters -----
         window.applyFilters = function() {
@@ -432,228 +531,358 @@
             const date = document.getElementById('filterDate').value;
             const training = document.getElementById('filterTraining').value;
             const department = document.getElementById('filterDepartment').value;
-            
+
             filteredData = allAttendance.filter(record => {
-                // Month filter
-                if (month && record.trainingDate) {
-                    if (!record.trainingDate.startsWith(month)) return false;
-                }
-                // Date filter
-                if (date && record.trainingDate !== date) return false;
-                // Training filter
+                if (!inDateScope(record.trainingDate, month, date)) return false;
                 if (training && record.trainingName !== training) return false;
-                // Department filter
                 if (department && record.department !== department) return false;
                 return true;
             });
 
+            sessionRows = buildSessionRows({ month, date, training, department });
+
             renderTable();
             updateStats();
             updateDepartmentBreakdown();
+            renderSessions(department);
+            renderHighlights();
+            renderTopParticipants();
+            renderTrend(department, training);
         };
 
         // ----- Reset Filters -----
         window.resetFilters = function() {
             document.getElementById('filterDate').value = '';
             document.getElementById('filterDepartment').value = '';
-            const monthSelect = document.getElementById('filterMonth');
-            const now = new Date();
-            const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-            if (monthSelect.querySelector(`option[value="${currentMonth}"]`)) {
-                monthSelect.value = currentMonth;
-            } else if (monthSelect.options.length > 0) {
-                monthSelect.value = monthSelect.options[0].value;
-            }
+            selectDefaultMonth();
             document.getElementById('filterTraining').value = '';
             onMonthChange();
             applyFilters();
         };
 
+        // ----- Per-session attendance (the core of the attendance-% analytics) -----
+        // Sessions = trainings that are not cancelled and have already taken place (date <= today).
+        // Attended = distinct people checked in (all departments). Expected = attendeesCount, else seatLimit.
+        function buildSessionRows({ month, date, training, department }) {
+            const today = todayStr();
+            // trainingId -> { all: Set(person), dept: Set(person) }
+            const byTraining = new Map();
+            allAttendance.forEach(r => {
+                const id = recordTrainingId(r);
+                if (!byTraining.has(id)) byTraining.set(id, { all: new Set(), dept: new Set() });
+                const entry = byTraining.get(id);
+                const key = personKey(r);
+                entry.all.add(key);
+                if (department && r.department === department) entry.dept.add(key);
+            });
+
+            return allTrainings
+                .filter(t => (t.status || 'active') !== 'cancelled')
+                .filter(t => t.dateString && t.dateString <= today)
+                .filter(t => inDateScope(t.dateString, month, date))
+                .filter(t => !training || t.name === training)
+                .map(t => {
+                    const att = byTraining.get(t.id) || { all: new Set(), dept: new Set() };
+                    const expected = expectedOf(t);
+                    const attended = att.all.size;
+                    const pct = expected.value > 0 ? (attended / expected.value) * 100 : null;
+                    return {
+                        id: t.id, name: t.name || '(Untitled)', dateString: t.dateString, category: t.category || '',
+                        startTime: t.startTime || '', endTime: t.endTime || '',
+                        expected: expected.value, expectedSource: expected.source,
+                        attended, absent: expected.value > 0 ? Math.max(0, expected.value - attended) : null,
+                        deptAttended: att.dept.size, pct
+                    };
+                })
+                .sort((a, b) => b.dateString.localeCompare(a.dateString) || a.name.localeCompare(b.name));
+        }
+
+        function renderSessions(department) {
+            const body = document.getElementById('sessionBody');
+            document.getElementById('deptColHead').hidden = !department;
+            document.getElementById('deptColHead').textContent = department ? `From ${department}` : 'From Dept.';
+            document.getElementById('sessionCount').textContent = `${sessionRows.length} ${sessionRows.length === 1 ? 'session' : 'sessions'}`;
+            if (!sessionRows.length) {
+                body.innerHTML = `<tr><td colspan="8" class="no-data"><i class="fas fa-inbox"></i> No training sessions were conducted in this period</td></tr>`;
+                return;
+            }
+            body.innerHTML = sessionRows.map(s => {
+                const st = statusOf(s.pct);
+                const width = s.pct === null ? 0 : Math.min(100, s.pct);
+                return `<tr>
+                    <td><strong>${esc(s.name)}</strong></td>
+                    <td style="white-space:nowrap">${esc(formatDate(s.dateString))}</td>
+                    <td>${s.category ? `<span class="cat-chip">${esc(s.category)}</span>` : '–'}</td>
+                    <td class="num">${s.expected ? `${s.expected}${s.expectedSource === 'seats' ? ' <small style="color:#94a3b8">(seats)</small>' : ''}` : '<span style="color:#94a3b8">Not set</span>'}</td>
+                    <td class="num"><strong>${s.attended}</strong></td>
+                    <td class="num">${s.absent === null ? '–' : s.absent}</td>
+                    ${department ? `<td class="num">${s.deptAttended}</td>` : ''}
+                    <td class="pct-cell">
+                        <div class="pct-row">
+                            <div class="pct-track" role="img" aria-label="${esc(fmtPct(s.pct))} attendance"><div class="pct-fill fill-${st.cls}" style="width:${width}%"></div></div>
+                            <span class="pct-num">${fmtPct(s.pct)}</span>
+                            <span class="status-pill status-${st.cls}"><i class="fas ${st.icon}"></i> ${st.label}</span>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
         // ----- Render Table -----
         function renderTable() {
             const tbody = document.getElementById('tableBody');
             const recordCount = document.getElementById('recordCount');
-            
+
             if (filteredData.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" class="no-data"><i class="fas fa-inbox"></i> No records found</td></tr>`;
                 recordCount.textContent = '0 records';
                 return;
             }
 
-            const sorted = [...filteredData].sort((a, b) => {
-                if (a.trainingDate < b.trainingDate) return 1;
-                if (a.trainingDate > b.trainingDate) return -1;
-                return 0;
-            });
-
-            let html = '';
-            sorted.forEach(record => {
-                // Use durationMinutes from the record, or calculate from start/end time
-                let hours = '0.0';
-                if (record.durationMinutes) {
-                    hours = (record.durationMinutes / 60).toFixed(1);
-                } else if (record.startTime && record.endTime) {
-                    // Calculate if not stored
-                    const start = new Date(`2000-01-01T${record.startTime}`);
-                    const end = new Date(`2000-01-01T${record.endTime}`);
-                    const diffMs = end - start;
-                    if (diffMs > 0) {
-                        hours = (diffMs / (1000 * 60 * 60)).toFixed(1);
-                    }
-                }
-                
-                html += `
+            const sorted = [...filteredData].sort((a, b) => String(b.trainingDate || '').localeCompare(String(a.trainingDate || '')));
+            tbody.innerHTML = sorted.map(record => `
                     <tr>
-                        <td><strong>${record.fullName || 'N/A'}</strong></td>
-                        <td>${record.staffId || 'N/A'}</td>
-                        <td>${record.department || 'N/A'}</td>
-                        <td>${formatDate(record.trainingDate)}</td>
-                        <td>${record.location || record.where || 'N/A'}</td>
-                        <td><span style="background: #f1f5f9; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem;">${record.category || 'N/A'}</span></td>
-                        <td>${record.trainingName || 'N/A'}</td>
-                        <td><strong>${hours}h</strong></td>
-                    </tr>
-                `;
-            });
-            
-            tbody.innerHTML = html;
+                        <td><strong>${esc(record.fullName || 'N/A')}</strong></td>
+                        <td>${esc(record.staffId || 'N/A')}</td>
+                        <td>${esc(record.department || 'N/A')}</td>
+                        <td>${esc(formatDate(record.trainingDate))}</td>
+                        <td>${esc(record.location || record.where || 'N/A')}</td>
+                        <td><span class="cat-chip">${esc(record.category || 'N/A')}</span></td>
+                        <td>${esc(record.trainingName || 'N/A')}</td>
+                        <td><strong>${fmtHours(recordMinutes(record))}</strong></td>
+                    </tr>`).join('');
             recordCount.textContent = `${sorted.length} records`;
         }
 
         // ----- Update Stats -----
         function updateStats() {
-            const totalAttendees = filteredData.length;
-            let totalMinutes = 0;
-            const trainingSet = new Set();
-            
-            filteredData.forEach(record => {
-                // Use durationMinutes if available
-                if (record.durationMinutes) {
-                    totalMinutes += record.durationMinutes;
-                } else if (record.startTime && record.endTime) {
-                    // Calculate if not stored
-                    const start = new Date(`2000-01-01T${record.startTime}`);
-                    const end = new Date(`2000-01-01T${record.endTime}`);
-                    const diffMs = end - start;
-                    if (diffMs > 0) {
-                        totalMinutes += diffMs / (1000 * 60);
-                    }
-                }
-                if (record.trainingName) trainingSet.add(record.trainingName);
+            // Duplicate check-ins (same person, same training) are counted once.
+            const unique = new Map();
+            filteredData.forEach(r => { const k = `${recordTrainingId(r)}|${personKey(r)}`; if (!unique.has(k)) unique.set(k, r); });
+            const records = Array.from(unique.values());
+            const people = new Set(records.map(personKey));
+            const totalMinutes = records.reduce((sum, r) => sum + recordMinutes(r), 0);
+
+            document.getElementById('statAttendance').textContent = records.length;
+            document.getElementById('statStaff').textContent = people.size;
+            document.getElementById('totalHours').textContent = fmtHours(totalMinutes);
+            document.getElementById('avgHours').textContent = people.size ? fmtHours(totalMinutes / people.size) : '0.0h';
+
+            // Sessions conducted + upcoming/cancelled in the same period.
+            const month = document.getElementById('filterMonth').value;
+            const date = document.getElementById('filterDate').value;
+            const training = document.getElementById('filterTraining').value;
+            const today = todayStr();
+            const inScope = allTrainings.filter(t => inDateScope(t.dateString, month, date) && (!training || t.name === training));
+            const upcoming = inScope.filter(t => (t.status || 'active') !== 'cancelled' && t.dateString > today).length;
+            const cancelled = inScope.filter(t => (t.status || 'active') === 'cancelled').length;
+            document.getElementById('statSessions').textContent = sessionRows.length;
+            document.getElementById('statSessionsSub').textContent = [upcoming ? `${upcoming} upcoming` : '', cancelled ? `${cancelled} cancelled` : ''].filter(Boolean).join(' · ') || 'Excludes cancelled sessions';
+
+            // Overall attendance rate across sessions that have an expected headcount.
+            const withTarget = sessionRows.filter(s => s.expected > 0);
+            const attended = withTarget.reduce((n, s) => n + s.attended, 0);
+            const expected = withTarget.reduce((n, s) => n + s.expected, 0);
+            const rate = expected ? (attended / expected) * 100 : null;
+            document.getElementById('statRate').textContent = fmtPct(rate);
+            const bar = document.getElementById('statRateBar');
+            const st = statusOf(rate);
+            bar.style.width = `${rate === null ? 0 : Math.min(100, rate)}%`;
+            bar.className = `rate-fill${rate === null ? '' : ' fill-' + st.cls}`;
+            document.getElementById('statRateSub').textContent = expected
+                ? `${attended} of ${expected} expected · ${withTarget.length} ${withTarget.length === 1 ? 'session' : 'sessions'}`
+                : 'No sessions with an expected headcount';
+        }
+
+        // ----- Highlights -----
+        function renderHighlights() {
+            const box = document.getElementById('highlightBox');
+            if (!sessionRows.length) { box.innerHTML = '<p class="empty-note">No sessions conducted in this period.</p>'; return; }
+            const most = [...sessionRows].sort((a, b) => b.attended - a.attended || b.dateString.localeCompare(a.dateString))[0];
+            const best = sessionRows.filter(s => s.pct !== null).sort((a, b) => b.pct - a.pct)[0];
+            const low = sessionRows.filter(s => s.pct !== null && s.pct < 50).sort((a, b) => a.pct - b.pct);
+
+            let html = `<div style="display:flex;flex-direction:column;gap:10px">
+                <div class="highlight">
+                    <span class="highlight-icon"><i class="fas fa-users"></i></span>
+                    <div class="highlight-body">
+                        <div class="highlight-title">Most attended session</div>
+                        <div class="highlight-main">${esc(most.name)}</div>
+                        <div class="highlight-sub">${most.attended} attended · ${esc(formatDate(most.dateString))}${most.pct !== null ? ` · ${fmtPct(most.pct)}` : ''}</div>
+                    </div>
+                </div>`;
+            if (best && best.id !== most.id) {
+                html += `<div class="highlight">
+                    <span class="highlight-icon" style="background:#d1fae5;color:#047857"><i class="fas fa-percentage"></i></span>
+                    <div class="highlight-body">
+                        <div class="highlight-title">Highest attendance rate</div>
+                        <div class="highlight-main">${esc(best.name)}</div>
+                        <div class="highlight-sub">${fmtPct(best.pct)} · ${best.attended} of ${best.expected} · ${esc(formatDate(best.dateString))}</div>
+                    </div>
+                </div>`;
+            }
+            html += `</div>
+                <h4 style="margin:16px 0 8px;font-size:.9rem;color:#1a1d3a"><i class="fas fa-exclamation-circle" style="color:#ef4444"></i> Low attendance (below 50%)</h4>`;
+            html += low.length
+                ? `<ul class="low-list">${low.slice(0, 5).map(s => `<li><span class="low-name">${esc(s.name)}<small>${esc(formatDate(s.dateString))} · ${s.attended} of ${s.expected}</small></span><span class="status-pill status-low"><i class="fas fa-exclamation-circle"></i> ${fmtPct(s.pct)}</span></li>`).join('')}</ul>${low.length > 5 ? `<p class="empty-note">+${low.length - 5} more in the session table below.</p>` : ''}`
+                : '<p class="empty-note"><i class="fas fa-check-circle" style="color:#10b981"></i> No sessions below 50% in this period.</p>';
+            box.innerHTML = html;
+        }
+
+        // ----- Top participants -----
+        function renderTopParticipants() {
+            const box = document.getElementById('topParticipants');
+            const people = new Map();
+            filteredData.forEach(r => {
+                const k = personKey(r);
+                if (!people.has(k)) people.set(k, { name: r.fullName || 'N/A', staffId: r.staffId || '', department: r.department || '', sessions: new Set(), minutes: 0 });
+                const p = people.get(k);
+                const tid = recordTrainingId(r);
+                if (!p.sessions.has(tid)) { p.sessions.add(tid); p.minutes += recordMinutes(r); }
             });
-            
-            const totalHours = totalMinutes / 60;
-            const avgHours = totalAttendees > 0 ? totalHours / totalAttendees : 0;
-            
-            document.getElementById('totalAttendees').textContent = totalAttendees;
-            document.getElementById('totalHours').textContent = totalHours.toFixed(1) + 'h';
-            document.getElementById('totalTrainings').textContent = trainingSet.size;
-            document.getElementById('avgHours').textContent = avgHours.toFixed(1) + 'h';
+            const top = Array.from(people.values()).sort((a, b) => b.sessions.size - a.sessions.size || b.minutes - a.minutes || a.name.localeCompare(b.name)).slice(0, 5);
+            box.innerHTML = top.length
+                ? `<ol class="rank-list">${top.map((p, i) => `<li>
+                        <span class="rank-num">${i + 1}</span>
+                        <span class="rank-name">${esc(p.name)}<small>${esc([p.department, p.staffId].filter(Boolean).join(' · '))}</small></span>
+                        <span class="rank-value">${p.sessions.size} ${p.sessions.size === 1 ? 'session' : 'sessions'} · ${fmtHours(p.minutes)}</span>
+                    </li>`).join('')}</ol>`
+                : '<p class="empty-note">No attendance recorded in this period.</p>';
+        }
+
+        // ----- Monthly trend (last 12 months, independent of the month/date filter) -----
+        function renderTrend(department, training) {
+            const now = new Date();
+            const months = [];
+            for (let i = 11; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                months.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleString('en-GB', { month: 'short' }), long: d.toLocaleString('en-GB', { month: 'long', year: 'numeric' }), checkins: 0, sessions: 0, people: new Set() });
+            }
+            const byKey = new Map(months.map(m => [m.key, m]));
+            const seen = new Set();
+            allAttendance.forEach(r => {
+                if (department && r.department !== department) return;
+                if (training && r.trainingName !== training) return;
+                const m = byKey.get(String(r.trainingDate || '').substring(0, 7));
+                if (!m) return;
+                const k = `${recordTrainingId(r)}|${personKey(r)}`;
+                if (seen.has(k)) return;
+                seen.add(k);
+                m.checkins++;
+                m.people.add(personKey(r));
+            });
+            const today = todayStr();
+            allTrainings.forEach(t => {
+                if ((t.status || 'active') === 'cancelled' || !t.dateString || t.dateString > today) return;
+                if (training && t.name !== training) return;
+                const m = byKey.get(t.dateString.substring(0, 7));
+                if (m) m.sessions++;
+            });
+
+            const max = Math.max(1, ...months.map(m => m.checkins));
+            const peak = months.reduce((a, b) => (b.checkins > a.checkins ? b : a), months[0]);
+            document.getElementById('trendDeptHint').textContent = [department, training].filter(Boolean).length ? ` · ${[department, training].filter(Boolean).join(' · ')}` : '';
+            document.getElementById('trendChart').innerHTML = `
+                <div class="trend" role="list" aria-label="Check-ins per month, last 12 months">
+                    ${months.map((m, i) => {
+                        const showValue = m.checkins > 0 && (m === peak || i === months.length - 1);
+                        return `<div class="trend-col${m.checkins ? '' : ' is-zero'}" role="listitem" tabindex="0" aria-label="${esc(m.long)}: ${m.checkins} check-ins, ${m.sessions} sessions">
+                            ${showValue ? `<span class="trend-value">${m.checkins}</span>` : ''}
+                            <div class="trend-bar" style="height:${(m.checkins / max) * 85}%"></div>
+                            <span class="trend-tip"><strong>${esc(m.long)}</strong><br>${m.checkins} check-ins · ${m.people.size} staff<br>${m.sessions} sessions held</span>
+                        </div>`;
+                    }).join('')}
+                </div>
+                <div class="trend-labels" aria-hidden="true">${months.map(m => `<span>${esc(m.label)}</span>`).join('')}</div>`;
+            document.getElementById('trendTable').innerHTML = `<table class="mini-table">
+                <thead><tr><th>Month</th><th class="num">Sessions held</th><th class="num">Check-ins</th><th class="num">Staff</th></tr></thead>
+                <tbody>${months.slice().reverse().map(m => `<tr><td>${esc(m.long)}</td><td class="num">${m.sessions}</td><td class="num">${m.checkins}</td><td class="num">${m.people.size}</td></tr>`).join('')}</tbody>
+            </table>`;
         }
 
         // ----- Update Department Breakdown -----
         function updateDepartmentBreakdown() {
             const deptGrid = document.getElementById('deptGrid');
             const deptCount = {};
-            
             filteredData.forEach(record => {
                 const dept = record.department || 'Unknown';
                 deptCount[dept] = (deptCount[dept] || 0) + 1;
             });
-            
             const entries = Object.entries(deptCount).sort((a, b) => b[1] - a[1]);
-            
             if (entries.length === 0) {
                 deptGrid.innerHTML = `<div class="dept-item"><span class="dept-name">No data</span><span class="dept-count">0</span></div>`;
                 return;
             }
-            
-            let html = '';
-            entries.forEach(([dept, count]) => {
-                html += `
+            deptGrid.innerHTML = entries.map(([dept, count]) => `
                     <div class="dept-item">
-                        <span class="dept-name">${dept}</span>
+                        <span class="dept-name">${esc(dept)}</span>
                         <span class="dept-count">${count}</span>
-                    </div>
-                `;
-            });
-            deptGrid.innerHTML = html;
+                    </div>`).join('');
         }
 
-        // ----- Export to Excel -----
+        // ----- CSV helpers -----
+        function downloadCsv(headers, rows, filename) {
+            const cell = (c) => `"${String(c ?? '').replace(/"/g, '""')}"`;
+            let csv = '\uFEFF' + headers.map(cell).join(',') + '\n';
+            rows.forEach(row => { csv += row.map(cell).join(',') + '\n'; });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+        function exportSuffix() {
+            const month = document.getElementById('filterMonth').value || 'all';
+            const date = document.getElementById('filterDate').value || 'all';
+            return `${month}_${date}`;
+        }
+
+        // ----- Export to Excel (attendance records) -----
         window.exportToExcel = function() {
             if (filteredData.length === 0) {
                 alert('No data to export. Please apply filters to see records.');
                 return;
             }
-
             const headers = ['Staff Name', 'Staff ID', 'Department', 'Date', 'Location', 'Category', 'Training Name', 'Training Hours'];
-            const rows = filteredData.map(record => {
-                let hours = '0.0';
-                if (record.durationMinutes) {
-                    hours = (record.durationMinutes / 60).toFixed(1);
-                } else if (record.startTime && record.endTime) {
-                    const start = new Date(`2000-01-01T${record.startTime}`);
-                    const end = new Date(`2000-01-01T${record.endTime}`);
-                    const diffMs = end - start;
-                    if (diffMs > 0) {
-                        hours = (diffMs / (1000 * 60 * 60)).toFixed(1);
-                    }
-                }
-                return [
-                    record.fullName || 'N/A',
-                    record.staffId || 'N/A',
-                    record.department || 'N/A',
-                    formatDate(record.trainingDate),
-                    record.location || record.where || 'N/A',
-                    record.category || 'N/A',
-                    record.trainingName || 'N/A',
-                    hours + 'h'
-                ];
-            });
+            const rows = filteredData.map(record => [
+                record.fullName || 'N/A',
+                record.staffId || 'N/A',
+                record.department || 'N/A',
+                formatDate(record.trainingDate),
+                record.location || record.where || 'N/A',
+                record.category || 'N/A',
+                record.trainingName || 'N/A',
+                fmtHours(recordMinutes(record))
+            ]);
+            downloadCsv(headers, rows, `Training_Records_${exportSuffix()}.csv`);
+        };
 
-            let csv = '\uFEFF' + headers.join(',') + '\n';
-            rows.forEach(row => {
-                csv += row.map(cell => `"${cell}"`).join(',') + '\n';
-            });
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            const url = URL.createObjectURL(blob);
-            link.setAttribute('href', url);
-            const month = document.getElementById('filterMonth').value || 'all';
-            const date = document.getElementById('filterDate').value || 'all';
-            link.setAttribute('download', `Training_Records_${month}_${date}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+        // ----- Export session attendance summary -----
+        window.exportSessions = function() {
+            if (!sessionRows.length) { alert('No sessions to export for the selected filters.'); return; }
+            const headers = ['Training Session', 'Date', 'Category', 'Expected', 'Expected Source', 'Attended', 'Did Not Attend', 'Attendance %'];
+            const rows = sessionRows.map(s => [s.name, formatDate(s.dateString), s.category, s.expected || '', s.expectedSource === 'seats' ? 'Seat limit' : s.expectedSource === 'expected' ? 'Number of attendees' : 'Not set', s.attended, s.absent === null ? '' : s.absent, s.pct === null ? '' : Math.round(s.pct) + '%']);
+            downloadCsv(headers, rows, `Training_Sessions_${exportSuffix()}.csv`);
         };
 
         // ----- Helper Functions -----
         function formatDate(dateStr) {
             if (!dateStr) return 'N/A';
-            try {
-                const d = new Date(dateStr + 'T00:00:00');
-                return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            } catch {
-                return dateStr;
-            }
+            const d = new Date(dateStr + 'T00:00:00');
+            return isNaN(d) ? dateStr : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
         }
 
         function showLoading(show) {
             document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
-            document.querySelector('.stats-wrapper').style.opacity = show ? '0.3' : '1';
-            document.querySelector('.table-wrapper').style.opacity = show ? '0.3' : '1';
-            document.querySelector('.dept-breakdown').style.opacity = show ? '0.3' : '1';
+            ['.stats-wrapper', '.insight-grid', '.sessions-panel', '.dept-breakdown'].forEach(sel => {
+                const el = document.querySelector(sel);
+                if (el) el.style.opacity = show ? '0.3' : '1';
+            });
         }
-
-        // Expose functions globally
-        window.applyFilters = applyFilters;
-        window.resetFilters = resetFilters;
-        window.exportToExcel = exportToExcel;
-        window.onMonthChange = onMonthChange;
-        window.onDepartmentChange = onDepartmentChange;
 
         console.log('✅ Training Records page loaded successfully!');
     </script>
