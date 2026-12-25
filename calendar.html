@@ -336,6 +336,7 @@ a { color: var(--navy); }
     display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border-radius: 12px; min-height: 72px;
     border: 1px solid var(--line); background: #fff; text-align: left; font-weight: 700; font-size: .85rem; position: relative;
 }
+a.quick-btn { text-decoration: none; color: var(--text); }
 .quick-btn:hover { background: var(--tint); border-color: #c7cfea; }
 .quick-btn i { width: 30px; height: 30px; border-radius: 9px; background: var(--tint); color: var(--navy); display: flex; align-items: center; justify-content: center; }
 .quick-btn .badge-count { top: 8px; right: 8px; left: auto; }
@@ -447,22 +448,30 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
 .toast-success i { color: #4ade80; } .toast-error i { color: #fca5a5; } .toast-warning i { color: #fcd34d; } .toast-info i { color: #a5b4fc; }
 .toast.leaving { opacity: 0; }
 
-/* ===== Calendar switcher: General vs BD & Project ===== */
+/* ===== Calendar switcher: Suria Event (Suria red) vs BD & Project Activity (teal) =====
+   Only the selected tab is coloured: solid fill, white text and icon. The other tab is muted grey.
+   The state comes from aria-selected, which applyCalendarChrome() sets from state.calendar on load and on every switch. */
 .cal-switch { display: flex; gap: 6px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 16px; width: fit-content; max-width: 100%; }
 .cal-switch button {
-    display: inline-flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 9px 16px; border-radius: 10px;
-    font-weight: 700; font-size: .9rem; color: var(--muted); min-height: 40px; white-space: nowrap;
+    --tab: #b42318;
+    display: inline-flex; align-items: center; gap: 8px; border: 1px solid #e1e4ec; background: #eef0f4; padding: 9px 16px; border-radius: 10px;
+    font-weight: 700; font-size: .9rem; color: #5b6482; min-height: 40px; white-space: nowrap;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-.cal-switch button:hover { background: #fff; color: var(--text); }
-.cal-switch button[aria-selected="true"] { background: #fff; color: #0C0E8B; box-shadow: 0 1px 4px rgba(16, 24, 64, .14); }
-.cal-switch button[data-cal="bd"][aria-selected="true"] { background: #0f766e; color: #fff; }
+.cal-switch button[data-cal="bd"] { --tab: #0f766e; }
+.cal-switch button > .fas { color: #8a91aa; transition: color .2s ease; }
+.cal-switch button:hover { background: #e4e7ee; color: var(--text); }
+.cal-switch button:hover > .fas { color: #6b7391; }
+.cal-switch button[aria-selected="true"] { background: var(--tab); border-color: var(--tab); color: #fff; font-weight: 800; box-shadow: 0 2px 8px rgba(16, 24, 64, .18); }
+.cal-switch button[aria-selected="true"] > .fas { color: #fff; }
 .cal-switch .bd-lock { font-size: .72rem; opacity: .8; }
 /* BD & Project identity: teal accents replace the navy inside the calendar card and the form. */
 .is-bd {
     --navy: #0f766e; --navy-2: #138075; --navy-deep: #115e59; --tint: #e6f4f1; --tint-2: #cdeae4;
     --focus: 0 0 0 3px rgba(15, 118, 110, .35);
 }
-.cal-card.is-bd { border-top: 4px solid #0f766e; }
+.cal-card { border-top: 4px solid #b42318; }    /* matches the Suria Event tab */
+.cal-card.is-bd { border-top-color: #0f766e; }  /* matches the BD & Project Activity tab */
 .bd-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: #e6f4f1; color: #115e59; font-size: .86rem; font-weight: 600; margin-bottom: 14px; }
 .bd-banner i { color: #0f766e; }
 .tag-bd { background: #e6f4f1; color: #0f766e; }
@@ -555,8 +564,7 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
     .dlg-foot .btn { flex: 1; min-height: 46px; }
     #passwordDialog, #cancelDialog, #bdDialog { height: auto; max-height: 100dvh; margin: auto 0 0 0; border-radius: 18px 18px 0 0; }
     .cal-switch { width: 100%; }
-    .cal-switch button { flex: 1; justify-content: center; padding: 9px 8px; font-size: .84rem; }
-    .cal-switch .cal-switch-long { display: none; }
+    .cal-switch button { flex: 1; justify-content: center; padding: 8px 8px; font-size: .84rem; white-space: normal; text-align: center; line-height: 1.2; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
@@ -611,12 +619,12 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
 
             <section class="card cal-card" id="calendarSection" aria-labelledby="calTitle" tabindex="-1">
                 <div class="cal-switch" role="tablist" aria-label="Choose calendar">
-                    <button type="button" role="tab" id="tabGeneral" data-cal="general" aria-selected="true" aria-controls="calView"><i class="fas fa-building" aria-hidden="true"></i> <span>General<span class="cal-switch-long"> Company Calendar</span></span></button>
-                    <button type="button" role="tab" id="tabBd" data-cal="bd" aria-selected="false" aria-controls="calView"><i class="fas fa-briefcase" aria-hidden="true"></i> <span>BD &amp; Project<span class="cal-switch-long"> Calendar</span></span> <i class="fas fa-lock bd-lock" id="bdLockIcon" aria-hidden="true"></i><span class="sr-only" id="bdLockText">(password required)</span></button>
+                    <button type="button" role="tab" id="tabGeneral" data-cal="general" aria-selected="true" aria-controls="calView"><i class="fas fa-building" aria-hidden="true"></i> <span>Suria Event</span></button>
+                    <button type="button" role="tab" id="tabBd" data-cal="bd" aria-selected="false" aria-controls="calView"><i class="fas fa-briefcase" aria-hidden="true"></i> <span>BD &amp; Project Activity</span> <i class="fas fa-lock bd-lock" id="bdLockIcon" aria-hidden="true"></i><span class="sr-only" id="bdLockText">(password required)</span></button>
                 </div>
                 <div class="bd-banner" id="bdBanner" hidden>
                     <i class="fas fa-briefcase" aria-hidden="true"></i>
-                    <span>Dedicated calendar for BD &amp; Project meetings. These meetings also appear on the General Company Calendar, and every booking is checked against both calendars so no clash slips through.</span>
+                    <span>BD &amp; Project Activity: your department's meetings and activities. For each activity you choose whether Suria Event shows it too. Meeting-room bookings are always checked against both calendars, and a private booking appears on Suria Event only as “Room – Occupied”.</span>
                 </div>
                 <div class="cal-head">
                     <div>
@@ -672,6 +680,8 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                     <button type="button" class="quick-btn" data-quick="room"><i class="fas fa-door-open" aria-hidden="true"></i> Book Meeting Room</button>
                     <button type="button" class="quick-btn" data-quick="all"><i class="fas fa-list" aria-hidden="true"></i> View All Events</button>
                     <button type="button" class="quick-btn" data-quick="notifications"><i class="far fa-bell" aria-hidden="true"></i> Notifications<span class="badge-count" id="quickBellCount" hidden>0</span></button>
+                    <a class="quick-btn" href="training_attendance.html"><i class="fas fa-user-check" aria-hidden="true"></i> Training Check-In</a>
+                    <a class="quick-btn" href="training_record.html"><i class="fas fa-chart-bar" aria-hidden="true"></i> Training Records</a>
                 </div>
             </section>
         </aside>
@@ -706,7 +716,16 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
             </div>
             <div class="dlg-body">
                 <div class="notice form-error" id="formError" role="alert" hidden></div>
-                <div class="bd-banner" id="formCalNote" hidden><i class="fas fa-briefcase" aria-hidden="true"></i><span>This will be saved to the <b>BD &amp; Project Calendar</b> (also visible on the General Company Calendar).</span></div>
+                <div class="bd-banner" id="formCalNote" hidden><i class="fas fa-briefcase" aria-hidden="true"></i><span>This will be saved to <b>BD &amp; Project Activity</b>.</span></div>
+                <!-- BD & Project only: share the details with Suria Event or not (room occupancy is always shared) -->
+                <fieldset class="field" id="shareWrap" hidden style="margin:0 0 14px">
+                    <legend class="field-label">Display on Suria Event Calendar? <span class="req">*</span><span class="sr-only"> (required)</span></legend>
+                    <div class="seg">
+                        <label><input type="radio" name="shareSuria" value="no" checked aria-describedby="shareHint"> <span>No<small>Show only on BD &amp; Project Activity</small></span></label>
+                        <label><input type="radio" name="shareSuria" value="yes" aria-describedby="shareHint"> <span>Yes<small>Show full details on both calendars</small></span></label>
+                    </div>
+                    <p class="field-hint" id="shareHint">If you choose No and book a meeting room, Suria Event shows only that the room is occupied, without the title or details. Room clashes are always checked on both calendars.</p>
+                </fieldset>
 
                 <fieldset class="seg" id="typeSeg">
                     <legend class="sr-only">What are you adding?</legend>
@@ -763,6 +782,11 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                                 <input type="number" id="fSeats" min="1" max="2000" inputmode="numeric" placeholder="e.g. 30" aria-describedby="err-fSeats">
                                 <p class="field-error" id="err-fSeats"></p>
                             </div>
+                        </div>
+                        <div class="field">
+                            <label for="fTrainer">Trainer name <span class="req" id="trainerReq">*</span><span class="sr-only" id="trainerReqSr"> (required)</span><span class="opt" id="trainerOpt" hidden>(optional)</span></label>
+                            <input type="text" id="fTrainer" maxlength="120" placeholder="e.g. En. Ahmad Faizal / ABC Training Sdn Bhd" autocomplete="off" aria-describedby="err-fTrainer">
+                            <p class="field-error" id="err-fTrainer"></p>
                         </div>
                         <fieldset class="field" id="trainSubWrap" hidden>
                             <legend class="field-label">Type <span class="req">*</span><span class="sr-only"> (required)</span></legend>
@@ -876,6 +900,11 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                         <select id="fLocation" aria-describedby="err-fLocation"></select>
                         <p class="field-error" id="err-fLocation"></p>
                     </div>
+                    <div class="field" id="subLocationWrap" hidden>
+                        <label for="fSubLocation">Stock Take sublocation <span class="req">*</span><span class="sr-only"> (required)</span></label>
+                        <select id="fSubLocation" aria-describedby="err-fSubLocation"></select>
+                        <p class="field-error" id="err-fSubLocation"></p>
+                    </div>
                     <div class="field" id="externalWrap" hidden>
                         <label for="fExternal">External venue / address <span class="req">*</span><span class="sr-only"> (required)</span></label>
                         <input type="text" id="fExternal" maxlength="200" placeholder="e.g. Perodua Sungai Choh, Rawang" aria-describedby="err-fExternal">
@@ -926,15 +955,28 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                         <input type="text" id="fEquipOther" maxlength="200" aria-describedby="err-fEquipOther">
                         <p class="field-error" id="err-fEquipOther"></p>
                     </div>
-                    <div class="field">
-                        <label for="fFood">Food &amp; Beverages</label>
-                        <select id="fFood"></select>
-                    </div>
                 </fieldset>
 
                 <!-- D. Additional -->
                 <fieldset class="form-section">
                     <legend><span class="step">D</span> Additional information</legend>
+                    <!-- Meetings and trainings only: tells the admin team which sessions need refreshments -->
+                    <div id="refreshWrap" hidden>
+                        <fieldset class="field">
+                            <legend class="field-label">Refreshment Needed? <span class="req">*</span><span class="sr-only"> (required)</span></legend>
+                            <div class="seg">
+                                <label><input type="radio" name="refreshment" value="yes" aria-describedby="refreshHint err-refreshment"> <span>Yes</span></label>
+                                <label><input type="radio" name="refreshment" value="no" aria-describedby="refreshHint err-refreshment"> <span>No</span></label>
+                            </div>
+                            <p class="field-hint" id="refreshHint">Lets the admin team know which meetings and trainings need refreshments.</p>
+                            <p class="field-error" id="err-refreshment"></p>
+                        </fieldset>
+                        <!-- Trainings keep their existing Food & Beverages choice, now asked only when refreshment is needed -->
+                        <div class="field" id="foodWrap" hidden>
+                            <label for="fFood">Food &amp; Beverages</label>
+                            <select id="fFood"></select>
+                        </div>
+                    </div>
                     <div class="field">
                         <label for="fNotes">Notes <span class="opt">(optional)</span></label>
                         <textarea id="fNotes" maxlength="1500" placeholder="Anything attendees or the admin should know"></textarea>
@@ -1046,7 +1088,7 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
     <dialog id="bdDialog" class="is-bd" aria-labelledby="bdTitle">
         <form id="bdForm" novalidate style="display:contents">
             <div class="dlg-head">
-                <div><h2 id="bdTitle"><i class="fas fa-briefcase" aria-hidden="true"></i> BD &amp; Project Calendar</h2><p>Enter the BD &amp; Project password to open this calendar. You stay signed in to it for this browser tab.</p></div>
+                <div><h2 id="bdTitle"><i class="fas fa-briefcase" aria-hidden="true"></i> BD &amp; Project Activity</h2><p>Enter the BD &amp; Project password to open BD &amp; Project Activity. You stay signed in to it for this browser tab.</p></div>
                 <button type="button" class="dlg-close" data-close aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
             </div>
             <div class="dlg-body">
@@ -1099,7 +1141,9 @@ const CATEGORIES = [
     { id: 'Audit / Assessment', label: 'Audit / Assessment', color: '#374151', soft: '#eceef1', icon: 'fa-clipboard-check' },
     { id: 'Other', label: 'Other', color: '#6b7280', soft: '#f0f1f3', icon: 'fa-circle' }
 ];
-const categoryOf = (id) => CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
+// Not a real category: the neutral stand-in Suria Event shows for a private BD & Project room booking.
+const OCCUPIED_CAT = { id: 'Occupied', label: 'Room occupied', color: '#475569', soft: '#eef1f5', icon: 'fa-door-closed' };
+const categoryOf = (id) => CATEGORIES.find(c => c.id === id) || (id === OCCUPIED_CAT.id ? OCCUPIED_CAT : CATEGORIES[CATEGORIES.length - 1]);
 
 // Same department list as training_record.html, so its filters keep matching.
 const DEPARTMENTS = ['HRA', 'FNA', 'MDO', 'BD&Project', 'SALES', 'PVD', 'SPECIAL PROJECT', 'QMS', 'QAQC', 'PE/LPS', 'MAINTENANCE', 'PROD', 'PPCL', 'SYNERGY', 'SGTSB'];
@@ -1118,26 +1162,36 @@ const PRIORITIES = [
 ];
 const EQUIPMENT = ['Projector', 'Laptop', 'Microphone / PA System', 'TV Screen', 'Presentation Dongle', 'Others', 'None'];
 const FOOD_OPTIONS = ['No', 'Yes – Beverage Only (Plain Water)', 'Yes – Light Refreshment (Plain Water, Coffee and Pastries)'];
+// Training "Food & Beverages" choices once "Refreshment Needed?" is Yes (No is stored as foodBeverage 'No', as before).
+const REFRESHMENT_TYPES = FOOD_OPTIONS.filter(o => o !== 'No');
 const ONLINE_PLATFORMS = ['Microsoft Teams', 'Google Meet', 'Zoom', 'Other'];
 
 const PHYSICAL_ROOMS = [
     { id: 'platinum', name: 'Platinum Room' },
     { id: 'main-conference', name: 'Suria Main Conference Room' },
     { id: 'mini-conference', name: 'Suria Mini Conference Room' },
-    { id: 'glass', name: 'Suria Glass Room' }
+    { id: 'glass', name: 'Suria Glass Room' },
+    { id: 'mr-first-floor', name: 'Meeting Room First Floor' },
+    { id: 'mr-second-floor', name: 'Meeting Room Second Floor' }
 ];
 // Not physical rooms: they never block anything.
 const OTHER_LOCATIONS = [
     { id: 'SGT', name: 'SGT' },
     { id: 'External', name: 'External' },
-    { id: 'Online', name: 'Online Platform' }
+    { id: 'Online', name: 'Online Platform' },
+    { id: 'StockTake', name: 'Stock Take' }
 ];
+// Stock Take needs one of these sublocations (saved in `subLocation`).
+const STOCK_TAKE_SITES = ['Pekan Subang', 'Subang Kristal'];
 const DAY_START = '08:00', DAY_END = '18:00', SLOT_STEP = 30;
+// Indexed by Date.getDay() (0 = Sunday). The calendar itself is laid out Monday first: see WEEK_ORDER.
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const MAX_CHIPS = 3;
 
-// BD & Project calendar. Its items live in the same collections with `calendar: 'bd'`, so they also show on the
-// General calendar and every room / overlap check automatically covers both calendars.
+// BD & Project Activity. Its items live in the same collections with `calendar: 'bd'`, so every room / overlap check
+// covers both calendars. `shareToSuria` decides what Suria Event shows: true = full details; false = only
+// "<room> – Occupied" when a meeting room is booked (nothing otherwise). Older BD items have no field and stay shared.
 const BD_DEPT = 'BD&Project';
 // Browser-only gate (chosen option): only a salted SHA-256 hash of the password is in the page, never the password.
 // To change the password: sha256('suria-bd-calendar|' + newPassword) and paste the hex here.
@@ -1160,7 +1214,9 @@ const isMobile = () => window.matchMedia('(max-width: 699px)').matches;
 function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function parseYmd(s) { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); }
 function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
-function startOfWeek(d) { return addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -d.getDay()); }
+// Position in a Monday-first week: Monday = 0 … Sunday = 6.
+function mondayIndex(d) { return (d.getDay() + 6) % 7; }
+function startOfWeek(d) { return addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -mondayIndex(d)); }
 function fmtDate(s, opts = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) { return s ? parseYmd(s).toLocaleDateString('en-GB', opts) : ''; }
 function fmtTime(hhmm) {
     if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return hhmm || 'TBD';
@@ -1683,13 +1739,50 @@ function locationText(it) {
     if (it.locationType === 'room') return (roomById(it.roomId) || {}).name || it.where || 'Meeting room';
     if (it.locationType === 'Online') return `Online${it.onlinePlatform ? ' · ' + it.onlinePlatform : ''}`;
     if (it.locationType === 'External') return it.externalVenue || it.where || 'External';
+    if (it.locationType === 'StockTake') return `Stock Take${it.subLocation ? ' · ' + it.subLocation : ''}`;
     return it.where || '';
 }
 const catVars = (it) => { const c = categoryOf(it.eventCategory); return `--c:${c.color};--cs:${c.soft}`; };
-// BD & Project calendar = items saved there, plus anything owned by the BD&Project department.
+// BD & Project Activity = items saved there, plus anything owned by the BD&Project department.
 const isBdItem = (it) => !!it && (it.calendar === 'bd' || it.department === BD_DEPT);
-const inCurrentCalendar = (it) => state.calendar !== 'bd' || isBdItem(it);
-// Small markers on chips: BD badge on the General calendar, repeat icon for recurring items.
+// Saved on BD & Project Activity with "Display on Suria Event Calendar?" = No. A missing field (older items) = shared.
+const isPrivateBd = (it) => !!it && it.calendar === 'bd' && it.shareToSuria === false;
+// The neutral stand-in Suria Event shows for a private BD booking: room + time only, never title or details.
+// No meeting room = no stand-in (the activity simply does not appear on Suria Event).
+function occupancyItem(it) {
+    const room = roomById(itemRoomId(it));
+    if (!room) return null;
+    return {
+        key: `occ|${it.key}`, realKey: it.key, isOccupancy: true, col: it.col, id: it.id,
+        name: `${room.name} – Occupied`, chipLabel: `Occupied · ${room.name}`, // short month chips keep "Occupied" visible
+        recordType: 'occupancy', eventCategory: OCCUPIED_CAT.id,
+        dateString: it.dateString, startTime: it.startTime, endTime: it.endTime,
+        status: it.status, eventStatus: it.eventStatus, locationType: 'room', roomId: room.id, where: room.name,
+        organiser: '', department: '', calendar: 'occupancy'
+    };
+}
+// What the calendar on screen shows for one item: the item itself, its occupancy stand-in, or nothing.
+function viewItem(it) {
+    if (!it) return null;
+    if (state.calendar === 'bd') return isBdItem(it) ? it : null;
+    return isPrivateBd(it) ? occupancyItem(it) : it;
+}
+const viewList = (list) => (list || []).map(viewItem).filter(Boolean);
+// Title to show in room / clash messages: a private BD title only where BD details may be seen (`reveal`).
+const shownName = (it, reveal) => isPrivateBd(it) && !reveal ? `${(roomById(itemRoomId(it)) || {}).name || 'Room'} – Occupied` : it.name;
+// Refreshment: true / false, or null when not recorded. Older trainings only have `foodBeverage`.
+function refreshmentOf(it) {
+    if (typeof it.refreshmentNeeded === 'boolean') return it.refreshmentNeeded;
+    if (it.col === COL_TRAININGS && it.foodBeverage) return it.foodBeverage !== 'No';
+    return null;
+}
+function refreshmentText(it) {
+    const r = refreshmentOf(it);
+    if (r === null) return '';
+    if (!r) return 'No';
+    return it.foodBeverage && it.foodBeverage !== 'No' ? it.foodBeverage : 'Yes';
+}
+// Small markers on chips: BD badge on Suria Event, repeat icon for recurring items.
 const chipMarks = (it) => `${it.seriesId ? '<i class="fas fa-redo chip-rep" aria-hidden="true"></i>' : ''}${state.calendar !== 'bd' && isBdItem(it) ? '<span class="chip-bd" aria-hidden="true">BD</span>' : ''}`;
 const timeRange = (it) => it.startTime && it.endTime ? `${fmtTime(it.startTime)} – ${fmtTime(it.endTime)}` : 'Time TBD';
 function categoryTag(it) {
@@ -1725,7 +1818,7 @@ function renderMonth(el, { anchor, items, selectedDate, focusDate }) {
     const year = anchor.getFullYear(), month = anchor.getMonth();
     const first = new Date(year, month, 1);
     const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const lead = first.getDay();
+    const lead = mondayIndex(first); // empty cells before day 1 in a Monday-first grid
     const today = todayStr();
     const byDate = groupByDate(items);
     const prefix = ymd(first).slice(0, 7);
@@ -1734,7 +1827,7 @@ function renderMonth(el, { anchor, items, selectedDate, focusDate }) {
         : today.startsWith(prefix) ? today : ymd(first);
 
     let html = `<div class="month" role="grid" aria-label="${esc(first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }))}" aria-readonly="true">
-        <div class="month-row month-head" role="row">${WEEKDAYS.map(w => `<div class="wd" role="columnheader"><abbr title="${w}">${w.slice(0, 3)}</abbr></div>`).join('')}</div>`;
+        <div class="month-row month-head" role="row">${WEEK_ORDER.map(i => WEEKDAYS[i]).map(w => `<div class="wd" role="columnheader"><abbr title="${w}">${w.slice(0, 3)}</abbr></div>`).join('')}</div>`;
     const total = Math.ceil((lead + daysInMonth) / 7) * 7;
     for (let cell = 0; cell < total; cell++) {
         if (cell % 7 === 0) html += '<div class="month-row" role="row">';
@@ -1753,7 +1846,7 @@ function renderMonth(el, { anchor, items, selectedDate, focusDate }) {
             const more = list.length - shown.length;
             html += `<div class="${cls.join(' ')}" role="gridcell" data-date="${ds}" tabindex="${ds === tabDate ? 0 : -1}" aria-label="${esc(label)}"${ds === selectedDate ? ' aria-selected="true"' : ''}>
                 <span class="day-num" aria-hidden="true">${dayNum}</span>
-                <div class="chips">${shown.map(it => `<button type="button" class="chip${it.eventStatus === 'tentative' ? ' is-tentative' : ''}" data-key="${esc(it.key)}" tabindex="-1" style="${catVars(it)}" aria-label="${esc(itemAria(it))}" title="${esc(it.name)}"><i class="fas ${categoryOf(it.eventCategory).icon}" aria-hidden="true"></i><span class="chip-text">${it.startTime ? `<span class="chip-time">${esc(it.startTime)}</span> ` : ''}${esc(it.name)}</span>${chipMarks(it)}${it.important ? '<span class="chip-imp" aria-hidden="true">!</span>' : ''}</button>`).join('')}${more > 0 ? `<button type="button" class="more" data-more="${ds}" tabindex="-1">+${more} more</button>` : ''}</div>
+                <div class="chips">${shown.map(it => `<button type="button" class="chip${it.eventStatus === 'tentative' ? ' is-tentative' : ''}" data-key="${esc(it.key)}" tabindex="-1" style="${catVars(it)}" aria-label="${esc(itemAria(it))}" title="${esc(it.name)}"><i class="fas ${categoryOf(it.eventCategory).icon}" aria-hidden="true"></i><span class="chip-text">${it.startTime ? `<span class="chip-time">${esc(it.startTime)}</span> ` : ''}${esc(it.chipLabel || it.name)}</span>${chipMarks(it)}${it.important ? '<span class="chip-imp" aria-hidden="true">!</span>' : ''}</button>`).join('')}${more > 0 ? `<button type="button" class="more" data-more="${ds}" tabindex="-1">+${more} more</button>` : ''}</div>
                 ${list.length ? `<span class="dots" aria-hidden="true">${list.slice(0, 4).map(it => `<i style="${catVars(it)}"></i>`).join('')}</span>` : ''}
             </div>`;
         }
@@ -1771,7 +1864,7 @@ function renderWeek(el, { weekStart, items }) {
         const list = byDate.get(ds) || [];
         const long = fmtDate(ds, { weekday: 'long', day: 'numeric', month: 'long' });
         html += `<section class="week-day${ds === today ? ' is-today' : ''}" role="listitem" aria-label="${esc(long)}${ds === today ? ', today' : ''}">
-            <header class="week-head"><span class="wk-name">${WEEKDAYS[i].slice(0, 3)}</span><span class="wk-num">${d.getDate()}</span></header>
+            <header class="week-head"><span class="wk-name">${WEEKDAYS[d.getDay()].slice(0, 3)}</span><span class="wk-num">${d.getDate()}</span></header>
             <div class="week-events">
                 ${list.map(eventCard).join('') || '<p class="muted small">No events</p>'}
                 <button type="button" class="add-slot" data-add="${ds}" aria-label="Add event on ${esc(long)}"><i class="fas fa-plus" aria-hidden="true"></i> Add</button>
@@ -1821,7 +1914,7 @@ function renderSkeleton(el, view) {
 }
 
 function renderToday(el, items) {
-    const list = items.filter(it => isActive(it) && inCurrentCalendar(it)).sort(byTime);
+    const list = viewList(items.filter(isActive)).sort(byTime);
     const now = nowMinutes();
     if (!list.length) {
         el.innerHTML = `<div class="state-box"><i class="far fa-calendar-check" aria-hidden="true"></i><p>No ${state.calendar === 'bd' ? 'BD &amp; Project ' : ''}events scheduled for today.</p>
@@ -1856,14 +1949,20 @@ function renderLegend(el, monthItems) {
         <span class="legend-icon" aria-hidden="true"><i class="fas ${c.icon}"></i></span>
         <span class="legend-label">${esc(c.label)}</span>
         <span class="legend-count"><span class="sr-only">: </span>${counts[c.id] || 0}<span class="sr-only"> this month</span></span>
-    </li>`).join('');
+    </li>`).join('') + (counts[OCCUPIED_CAT.id] ? `<li style="--c:${OCCUPIED_CAT.color};--cs:${OCCUPIED_CAT.soft}">
+        <span class="legend-icon" aria-hidden="true"><i class="fas ${OCCUPIED_CAT.icon}"></i></span>
+        <span class="legend-label">Room occupied <span class="muted small">(private booking)</span></span>
+        <span class="legend-count"><span class="sr-only">: </span>${counts[OCCUPIED_CAT.id]}<span class="sr-only"> this month</span></span>
+    </li>` : '');
 }
 
 function renderRooms(el, statuses) {
+    // Rooms are shared by both calendars; private BD titles are shown only on BD & Project Activity.
+    const reveal = state.calendar === 'bd';
     el.innerHTML = `<ul class="room-list">${statuses.map(s => {
         const sub = s.occupied
-            ? `${esc(s.current.name)} · free at ${esc(fmtTime(s.freeAt))}`
-            : (s.next ? `Next: ${esc(fmtTime(s.next.startTime))} · ${esc(s.next.name)}` : 'Free for the rest of today');
+            ? `${esc(shownName(s.current, reveal))} · free at ${esc(fmtTime(s.freeAt))}`
+            : (s.next ? `Next: ${esc(fmtTime(s.next.startTime))} · ${esc(shownName(s.next, reveal))}` : 'Free for the rest of today');
         return `<li class="room ${s.occupied ? 'is-busy' : 'is-free'}">
             <span class="room-icon" aria-hidden="true"><i class="fas fa-door-${s.occupied ? 'closed' : 'open'}"></i></span>
             <span class="room-body"><span class="room-name">${esc(s.room.name)}</span><span class="room-sub">${sub}</span></span>
@@ -1920,7 +2019,8 @@ function renderLocationCard(el, item, label) {
 const state = {
     user: null,
     profile: { fullName: '', staffId: '', department: '' },
-    calendar: 'general',          // 'general' | 'bd' (BD & Project calendar)
+    calendar: 'general',          // 'general' (Suria Event) | 'bd' (BD & Project Activity)
+    todayOk: false,               // today's items loaded (room list can be re-drawn on a calendar switch)
     view: 'month',
     anchor: new Date(),          // the day the current view is built around
     selectedDate: todayStr(),     // highlighted day (month view agenda on mobile)
@@ -1961,9 +2061,9 @@ function matchesSearch(it) {
     const hay = `${it.name} ${it.organiser} ${locationText(it)} ${it.department || ''} ${categoryOf(it.eventCategory).label}`.toLowerCase();
     return state.search.split(/\s+/).every(w => hay.includes(w));
 }
-const visibleItems = () => state.items.filter(it => isActive(it) && inCurrentCalendar(it) && matchesSearch(it));
+const visibleItems = () => viewList(state.items.filter(isActive)).filter(matchesSearch);
 
-/* ----- General / BD & Project calendar switch ----- */
+/* ----- Suria Event / BD & Project Activity switch ----- */
 function applyCalendarChrome() {
     const bd = state.calendar === 'bd';
     $('#calendarSection').classList.toggle('is-bd', bd);
@@ -1973,24 +2073,27 @@ function applyCalendarChrome() {
     const unlocked = isBdUnlocked();
     $('#bdLockIcon').className = `fas ${unlocked ? 'fa-lock-open' : 'fa-lock'} bd-lock`;
     $('#bdLockText').textContent = unlocked ? '' : '(password required)';
-    $('#calTitle').textContent = bd ? 'BD & Project Calendar' : 'Calendar';
+    $('#calTitle').textContent = bd ? 'BD & Project Activity' : 'Suria Event';
     $('#calSubtitle').textContent = bd
         ? 'BD & Project Department meetings, project updates and business activities'
         : 'Schedule and manage company events, trainings and meeting rooms';
     $('#addEventBtn').innerHTML = bd
-        ? '<i class="fas fa-plus" aria-hidden="true"></i> Add BD &amp; Project Meeting'
+        ? '<i class="fas fa-plus" aria-hidden="true"></i> Add BD &amp; Project Activity'
         : '<i class="fas fa-plus" aria-hidden="true"></i> Add Event / Book Room';
-    $('#todayTitle').textContent = bd ? "Today's BD & Project Events" : "Today's Events";
+    $('#todayTitle').textContent = bd ? "Today's BD & Project Activities" : "Today's Events";
 }
 async function switchCalendar(cal) {
     if (cal === state.calendar) return;
+    const wasUnlocked = isBdUnlocked();
     if (cal === 'bd' && !(await requireBdAccess())) { $('#tabGeneral').focus(); return; }
     state.calendar = cal;
     try { history.replaceState(null, '', cal === 'bd' ? '#bd' : location.pathname + location.search); } catch (e) {}
     applyCalendarChrome();
     drawView();
     renderToday($('#todayList'), state.todayItems);
+    if (state.todayOk) renderRooms($('#roomList'), roomStatusNow(state.todayItems, todayStr(), nowMinutes()));
     refreshLocationCard();
+    if (!wasUnlocked && isBdUnlocked()) loadNotifications(); // private BD notifications are shown once unlocked
 }
 
 async function loadView({ silent = false, force = false } = {}) {
@@ -2045,7 +2148,7 @@ function drawView() {
     } else agenda.innerHTML = '';
 
     // Legend counts follow the loaded range when in month view.
-    if (state.view === 'month') renderLegend($('#legend'), state.items.filter(it => isActive(it) && inCurrentCalendar(it)));
+    if (state.view === 'month') renderLegend($('#legend'), viewList(state.items.filter(isActive)));
 
     const status = $('#searchStatus');
     if (state.search) {
@@ -2069,9 +2172,11 @@ async function refreshToday() {
         const items = await loadDay(today);
         indexItems(items);
         state.todayItems = items;
+        state.todayOk = true;
         renderToday($('#todayList'), items);
         renderRooms($('#roomList'), roomStatusNow(items, today, nowMinutes()));
     } catch (err) {
+        state.todayOk = false;
         console.error('Today load failed', err);
         $('#todayList').innerHTML = `<div class="state-box state-error"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i><p>Couldn't load today's events.</p><button type="button" class="btn btn-soft btn-sm" data-retry>Try again</button></div>`;
         $('#roomList').innerHTML = `<p class="muted small">Room availability is unavailable right now.</p>`;
@@ -2082,10 +2187,11 @@ async function refreshToday() {
 function refreshLocationCard() {
     const el = $('#locationCard');
     const pinned = state.pinnedKey && itemIndex.get(state.pinnedKey);
-    if (pinned && isActive(pinned)) { renderLocationCard(el, pinned, 'Selected event'); return; }
+    // A pinned item is shown only where its full details may be seen (never a private BD item on Suria Event).
+    if (pinned && isActive(pinned) && viewItem(pinned) === pinned) { renderLocationCard(el, pinned, 'Selected event'); return; }
     const now = nowMinutes();
-    const next = state.todayItems.filter(it => isActive(it) && inCurrentCalendar(it))
-        .filter(it => (toMinutes(it.endTime) || 0) > now && (it.locationType || it.where))
+    const next = viewList(state.todayItems.filter(isActive))
+        .filter(it => !it.isOccupancy && (toMinutes(it.endTime) || 0) > now && (it.locationType || it.where))
         .sort(byTime)[0];
     renderLocationCard(el, next || null, next && toMinutes(next.startTime) <= now ? 'Happening now' : 'Next meeting today');
 }
@@ -2124,8 +2230,8 @@ function onGridKey(e) {
         case 'ArrowRight': next = addDays(d, 1); break;
         case 'ArrowUp': next = addDays(d, -7); break;
         case 'ArrowDown': next = addDays(d, 7); break;
-        case 'Home': next = addDays(d, -d.getDay()); break;
-        case 'End': next = addDays(d, 6 - d.getDay()); break;
+        case 'Home': next = addDays(d, -mondayIndex(d)); break;     // Monday of that week
+        case 'End': next = addDays(d, 6 - mondayIndex(d)); break;   // Sunday of that week
         case 'PageUp': next = new Date(d.getFullYear(), d.getMonth() - 1, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth(), 0).getDate())); break;
         case 'PageDown': next = new Date(d.getFullYear(), d.getMonth() + 1, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate())); break;
         case 'Enter': case ' ':
@@ -2169,7 +2275,7 @@ function openDayList(ds) {
 function openAllList() {
     const items = visibleItems().slice().sort((a, b) => a.dateString.localeCompare(b.dateString) || byTime(a, b));
     const groups = groupByDate(items);
-    $('#listTitle').textContent = state.search ? `Search results` : state.calendar === 'bd' ? 'All BD & Project events' : 'All events';
+    $('#listTitle').textContent = state.search ? `Search results` : state.calendar === 'bd' ? 'All BD & Project activities' : 'All events';
     $('#listSub').textContent = `${rangeLabel()} · ${items.length} ${items.length === 1 ? 'event' : 'events'}`;
     $('#listBody').innerHTML = items.length
         ? Array.from(groups.entries()).map(([ds, list]) => `<h3 class="section-title" style="padding:0;margin:14px 0 8px">${esc(fmtDate(ds, { weekday: 'long', day: 'numeric', month: 'long' }))}</h3><div class="agenda-list">${list.map(eventCard).join('')}</div>`).join('')
@@ -2185,7 +2291,31 @@ async function ensureCanManage(it, what) {
     return requireAdmin(`${what} an item created by someone else needs the admin password.`);
 }
 
+// A private BD & Project booking seen from Suria Event: room and time only, plus a way into BD & Project Activity.
+function openOccupancy(realKey) {
+    const raw = itemIndex.get(realKey);
+    const occ = raw && occupancyItem(raw);
+    if (!occ) { toast('This booking is no longer available.', 'error'); return; }
+    const row = (icon, label, value) => `<dt><i class="fas ${icon}" aria-hidden="true"></i> ${label}</dt><dd>${value}</dd>`;
+    $('#detailsType').innerHTML = `<i class="fas ${OCCUPIED_CAT.icon}" aria-hidden="true" style="color:${OCCUPIED_CAT.color}"></i> Room occupied`;
+    $('#detailsTitle').textContent = occ.name;
+    $('#detailsBody').innerHTML = `
+        <div class="detail-tags">${categoryTag(occ)}${statusTags(occ)}</div>
+        <dl class="detail-list">
+            ${row('fa-door-closed', 'Room', esc(roomById(occ.roomId).name))}
+            ${row('fa-calendar-alt', 'Date', esc(fmtDate(occ.dateString, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))}
+            ${row('fa-clock', 'Time', `${esc(timeRange(occ))} <span class="muted">(${esc(fmtDuration(occ.startTime, occ.endTime))})</span>`)}
+        </dl>
+        <div class="detail-status"><div class="status-line info"><i class="fas fa-lock" aria-hidden="true"></i> <span>This room is booked for a private BD &amp; Project activity. Its details are shown only on BD &amp; Project Activity.</span></div></div>`;
+    $('#detailsFoot').innerHTML = `<button type="button" class="btn btn-ghost" data-close>Close</button>
+        <button type="button" class="btn btn-teal" data-act="open-bd"><i class="fas fa-briefcase" aria-hidden="true"></i> Open in BD &amp; Project Activity</button>`;
+    $('#detailsDialog')._item = null;
+    $('#detailsDialog')._occKey = realKey;
+    openDialog($('#detailsDialog'));
+}
+
 async function openDetails(key) {
+    if (key.startsWith('occ|')) { openOccupancy(key.slice(4)); return; }
     let it = itemIndex.get(key);
     if (!it) {
         const [col, id] = key.split('/');
@@ -2193,6 +2323,9 @@ async function openDetails(key) {
         if (!it) { toast('This item no longer exists.', 'error'); return; }
         itemIndex.set(key, it);
     }
+    // Safety net: outside BD & Project Activity, a private BD item opens as its occupancy view unless BD is unlocked.
+    if (isPrivateBd(it) && state.calendar !== 'bd' && !isBdUnlocked()) { openOccupancy(it.key); return; }
+    $('#detailsDialog')._occKey = null;
     state.pinnedKey = it.key;
     refreshLocationCard();
 
@@ -2211,19 +2344,24 @@ async function openDetails(key) {
             ${row('fa-calendar-alt', 'Date', esc(fmtDate(it.dateString, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))}
             ${row('fa-clock', 'Time', `${esc(timeRange(it))} <span class="muted">(${esc(fmtDuration(it.startTime, it.endTime))})</span>`)}
             ${it.seriesId ? row('fa-redo', 'Repeats', esc((it.recurrence && it.recurrence.text) || 'Recurring series')) : ''}
-            ${row('fa-briefcase', 'Calendar', isBdItem(it) ? 'BD &amp; Project <span class="muted">(also on General)</span>' : 'General Company')}
+            ${row('fa-briefcase', 'Calendar', it.calendar === 'bd'
+                ? (isPrivateBd(it)
+                    ? `BD &amp; Project Activity only <span class="muted">(${itemRoomId(it) ? 'Suria Event shows the room as occupied, without details' : 'not shown on Suria Event'})</span>`
+                    : 'BD &amp; Project Activity <span class="muted">(also on Suria Event)</span>')
+                : isBdItem(it) ? 'Suria Event <span class="muted">(BD &amp; Project department, also on BD &amp; Project Activity)</span>' : 'Suria Event')}
             ${it.postponed && it.previousDateString ? row('fa-history', 'Moved from', esc(`${fmtDate(it.previousDateString)} ${it.previousStartTime ? fmtTime(it.previousStartTime) : ''}`)) : ''}
             ${row('fa-map-marker-alt', 'Location', esc(loc || 'Not set'))}
             ${link ? row('fa-link', 'Meeting link', `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a> <button type="button" class="btn btn-soft btn-xs" data-copy-link="${esc(link)}">Copy</button>`) : ''}
             ${row('fa-user-tie', isTraining ? 'PIC / Organiser' : 'Organiser', esc(it.organiser))}
             ${row('fa-building', 'Department', esc(it.department || ''))}
             ${row('fa-users', 'Attendees', it.attendeesCount ? esc(it.attendeesCount) : '')}
+            ${isTraining ? row('fa-chalkboard-teacher', 'Trainer', esc(it.trainerName || '')) : ''}
             ${isTraining ? row('fa-tag', 'Training type', esc(it.category || 'Not specified')) : ''}
             ${isTraining ? row('fa-chair', 'Capacity', '<span id="detailSeats"><i class="fas fa-circle-notch spin" aria-hidden="true"></i> Loading…</span>') : ''}
             ${row('fa-chalkboard', 'Session', esc(it.session ? it.session + (it.sessionExternalVenue ? ` – ${it.sessionExternalVenue}` : '') : ''))}
             ${row('fa-flag', 'Priority', esc(it.priority || ''))}
             ${row('fa-laptop', 'Equipment', esc(equipment))}
-            ${row('fa-coffee', 'Food & drinks', esc(it.foodBeverage && it.foodBeverage !== 'No' ? it.foodBeverage : ''))}
+            ${row('fa-coffee', 'Refreshment needed', esc(refreshmentText(it)))}
             ${row('fa-user-edit', 'Created by', esc(it.createdByName || ''))}
             ${it.status === 'cancelled' ? row('fa-ban', 'Cancelled', esc(`${it.cancellationReason || ''}${it.cancelledByName ? ' — ' + it.cancelledByName : ''}`)) : ''}
         </dl>
@@ -2262,6 +2400,13 @@ async function openDetails(key) {
 $('#detailsFoot').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
+    if (btn.dataset.act === 'open-bd') { // from a "Room – Occupied" view: open the real item after the BD password
+        const key = $('#detailsDialog')._occKey;
+        closeDialog($('#detailsDialog'));
+        await switchCalendar('bd');
+        if (state.calendar === 'bd' && key) openDetails(key);
+        return;
+    }
     const it = $('#detailsDialog')._item;
     if (!it) return;
     const act = btn.dataset.act;
@@ -2420,7 +2565,9 @@ function buildNotifications(items, since) {
     items.forEach(it => { if (it.seriesId && (!firstOfSeries.has(it.seriesId) || it.dateString < firstOfSeries.get(it.seriesId).dateString)) firstOfSeries.set(it.seriesId, it); });
     // Changes made to many occurrences at once (same series, same minute) are grouped into one entry.
     const groupKey = (it, type, at) => it.seriesId ? `S:${it.seriesId}|${type}|${Math.floor(at.getTime() / 60000)}` : `${it.key}|${type}`;
+    const bdUnlocked = isBdUnlocked();
     items.forEach(it => {
+        if (isPrivateBd(it) && !bdUnlocked) return; // private BD activities are announced only to BD & Project users
         if (it.createdAtDate && it.createdAtDate >= since && it.createdBy !== me && (!it.seriesId || firstOfSeries.get(it.seriesId) === it))
             out.push({ type: 'created', at: it.createdAtDate, item: it, group: `${it.key}|created`, text: `${it.important ? 'Important: ' : 'New '}${it.seriesId ? 'recurring ' : ''}${kind(it)} “${it.name}”${it.seriesId && it.recurrence && it.recurrence.text ? ` (${it.recurrence.text.toLowerCase()})` : ''}` });
         if (it.status === 'cancelled' && it.cancelledAtDate && it.cancelledAtDate >= since && it.cancelledBy !== me)
@@ -2514,7 +2661,8 @@ function initFormOptions() {
     fillOptions(F('fPlatform'), ONLINE_PLATFORMS, 'Select a platform');
     fillOptions(F('fSession'), SESSIONS, 'Select a session');
     fillOptions(F('fPriority'), PRIORITIES.map(p => ({ value: p.id, label: p.id })), 'Select priority');
-    fillOptions(F('fFood'), FOOD_OPTIONS);
+    fillOptions(F('fFood'), REFRESHMENT_TYPES);
+    fillOptions(F('fSubLocation'), STOCK_TAKE_SITES, 'Select a sublocation');
     F('equipList').innerHTML = EQUIPMENT.map((x, i) => `<label class="check"><input type="checkbox" name="equip" value="${esc(x)}" id="equip${i}"> ${esc(x)}</label>`).join('');
 }
 
@@ -2530,8 +2678,29 @@ function applyType(type) {
     else { cat.disabled = false; if (cat.value === 'Training') cat.value = ''; }
     F('formTitle').textContent = form.mode === 'edit'
         ? (isTraining ? 'Edit training' : 'Edit event')
-        : (isTraining ? 'Add training' : form.calendar === 'bd' ? 'Add BD & Project Meeting' : 'Add Event / Book Room');
+        : (isTraining ? 'Add training' : form.calendar === 'bd' ? 'Add BD & Project Activity' : 'Add Event / Book Room');
+    applyRefreshment();
 }
+
+// "Refreshment Needed?" is asked for meetings and trainings only.
+const refreshmentApplies = () => currentType() === 'training' || F('fCategory').value === 'Meeting';
+const readRefreshment = () => (document.querySelector('input[name="refreshment"]:checked') || {}).value || '';
+function setRadio(name, value) { $$(`input[name="${name}"]`).forEach(r => { r.checked = r.value === value; }); }
+function applyRefreshment() {
+    const show = refreshmentApplies();
+    F('refreshWrap').hidden = !show;
+    // Trainings keep their Food & Beverages detail, asked once refreshment is needed.
+    F('foodWrap').hidden = !(show && currentType() === 'training' && readRefreshment() === 'yes');
+}
+// Trainer name: required for a new training; when editing, required only if the training already had one.
+const trainerRequired = () => form.mode === 'create' || !!(form.item && form.item.trainerName);
+function applyTrainer() {
+    const req = trainerRequired();
+    F('trainerReq').hidden = !req;
+    F('trainerReqSr').hidden = !req;
+    F('trainerOpt').hidden = req;
+}
+const readShare = () => (document.querySelector('input[name="shareSuria"]:checked') || {}).value === 'yes';
 
 function renderTrainSubs(cat, selected = '') {
     const subs = TRAINING_CATEGORIES[cat] || [];
@@ -2542,6 +2711,7 @@ function renderTrainSubs(cat, selected = '') {
 
 function applyLocation() {
     const v = F('fLocation').value;
+    F('subLocationWrap').hidden = v !== 'StockTake';
     F('externalWrap').hidden = v !== 'External';
     F('onlineWrap').hidden = v !== 'Online';
     scheduleChecks();
@@ -2582,6 +2752,10 @@ function openForm(prefill = {}, item = null) {
     form.calendar = item ? (item.calendar === 'bd' ? 'bd' : 'general') : state.calendar;
     $('#formDialog').classList.toggle('is-bd', form.calendar === 'bd');
     F('formCalNote').hidden = form.calendar !== 'bd';
+    // "Display on Suria Event Calendar?": always asked for a new BD activity (default No). When editing, only someone
+    // with BD access can change it; otherwise the saved value is kept as it is. Older BD items (no field) count as Yes.
+    F('shareWrap').hidden = form.calendar !== 'bd' || (!!item && !isBdUnlocked());
+    setRadio('shareSuria', item && item.shareToSuria !== false ? 'yes' : 'no');
     F('clashBox').className = 'avail';
     F('clashBox').innerHTML = '';
     setSaveLabel();
@@ -2608,13 +2782,16 @@ function openForm(prefill = {}, item = null) {
         // Location: new fields, else map older free-text `where`.
         const roomId = itemRoomId(item);
         if (roomId) F('fLocation').value = roomId;
-        else if (item.locationType === 'Online' || item.locationType === 'SGT' || item.locationType === 'External') F('fLocation').value = item.locationType;
+        else if (['Online', 'SGT', 'External', 'StockTake'].includes(item.locationType)) F('fLocation').value = item.locationType;
         else if ((item.where || '').trim().toUpperCase() === 'SGT') F('fLocation').value = 'SGT';
         else if (item.where) F('fLocation').value = 'External';
         F('fExternal').value = item.externalVenue || (!item.locationType && item.where && !roomId ? item.where : '');
+        F('fSubLocation').value = STOCK_TAKE_SITES.includes(item.subLocation) ? item.subLocation : '';
         F('fPlatform').value = item.onlinePlatform || '';
         F('fLink').value = item.meetingLink || '';
         F('fNotes').value = item.notes || '';
+        const refresh = refreshmentOf(item); // older items without an answer must pick Yes or No when edited
+        if (refresh !== null) setRadio('refreshment', refresh ? 'yes' : 'no');
         if (item.col === COL_TRAININGS) {
             const { cat, sub } = splitTrainingCategory(item.category);
             F('fTrainCat').value = cat;
@@ -2626,7 +2803,8 @@ function openForm(prefill = {}, item = null) {
             const eq = Array.isArray(item.equipment) ? item.equipment : [];
             $$('input[name="equip"]').forEach(b => { b.checked = eq.includes(b.value); });
             F('fEquipOther').value = item.equipmentOther || '';
-            F('fFood').value = item.foodBeverage || FOOD_OPTIONS[0];
+            F('fFood').value = REFRESHMENT_TYPES.includes(item.foodBeverage) ? item.foodBeverage : REFRESHMENT_TYPES[0];
+            F('fTrainer').value = item.trainerName || '';
         }
     } else {
         applyType(prefill.type || 'event');
@@ -2639,7 +2817,7 @@ function openForm(prefill = {}, item = null) {
         F('fEnd').value = addHour(F('fStart').value);
         F('fLocation').value = prefill.roomId || '';
         renderTrainSubs('');
-        F('fFood').value = FOOD_OPTIONS[0];
+        F('fFood').value = REFRESHMENT_TYPES[0];
     }
     resetRecurrence(F('fDate').value);
     F('formSub').innerHTML = item
@@ -2649,6 +2827,8 @@ function openForm(prefill = {}, item = null) {
     applySession();
     applyPriority();
     applyEquipment(null);
+    applyRefreshment();
+    applyTrainer();
     openDialog($('#formDialog'), F('fTitle'));
 }
 
@@ -2665,11 +2845,18 @@ function scheduleChecks() {
     form.availTimer = setTimeout(() => { runChecks().catch(err => console.warn('Checks failed', err)); }, 350);
 }
 
+// Private BD details are revealed only when working in BD & Project Activity (the form's or the page's calendar).
+const revealFor = (prefix) => (prefix === 'form' ? form.calendar : state.calendar) === 'bd';
+function conflictLine(c, reveal) {
+    const hidden = isPrivateBd(c) && !reveal;
+    return `<li><b>${esc(shownName(c, reveal))}</b> · ${esc(timeRange(c))}${!hidden && c.organiser ? ' · ' + esc(c.organiser) : ''}${hidden ? ' <span class="small">(private BD &amp; Project booking)</span>' : ''}${c.eventStatus === 'tentative' ? ' (tentative)' : ''}</li>`;
+}
 function renderAvailability(box, res, roomId, prefix) {
     const name = esc(roomById(roomId).name);
     const suggestions = res.suggestions && res.suggestions.length
         ? `<div class="suggest"><span>Free times:</span>${res.suggestions.map(s => `<button type="button" data-suggest="${prefix}" data-start="${s.startTime}" data-end="${s.endTime}">${esc(fmtTime(s.startTime))} – ${esc(fmtTime(s.endTime))}</button>`).join('')}</div>` : '';
-    const conflicts = (res.conflicts || []).map(c => `<li><b>${esc(c.name)}</b> · ${esc(timeRange(c))}${c.organiser ? ' · ' + esc(c.organiser) : ''}${c.eventStatus === 'tentative' ? ' (tentative)' : ''}</li>`).join('');
+    const reveal = revealFor(prefix);
+    const conflicts = (res.conflicts || []).map(c => conflictLine(c, reveal)).join('');
     const partial = eventsCollectionOk ? '' : '<p class="small" style="margin-top:6px">Note: meeting bookings could not be read, so only trainings were checked.</p>';
     if (res.state === 'available') {
         box.className = 'avail ok';
@@ -2728,10 +2915,12 @@ function generateOccurrences(startYmd, rule) {
             if (!add(d)) break;
         }
     } else if (rule.freq === 'weekly') {
-        const days = Array.from(new Set(rule.byDay)).sort((a, b) => a - b);
+        // Weeks run Monday to Sunday (same as the calendar grid), so days are taken in Monday-first order.
+        const mon = (wd) => (wd + 6) % 7;
+        const days = Array.from(new Set(rule.byDay)).sort((a, b) => mon(a) - mon(b));
         const weekStart = startOfWeek(start);
         outer: for (let w = 0; days.length && w < 600; w += iv) {
-            for (const wd of days) if (!add(addDays(weekStart, w * 7 + wd))) break outer;
+            for (const wd of days) if (!add(addDays(weekStart, w * 7 + mon(wd)))) break outer;
         }
     } else if (rule.freq === 'monthly') {
         const day = start.getDate(), wd = start.getDay(), n = Math.ceil(day / 7);
@@ -2753,7 +2942,7 @@ function describeRule(rule, startYmd) {
     if (rule.freq === 'daily') text = iv === 1 ? 'Every day' : `Every ${iv} days`;
     else if (rule.freq === 'weekdays') text = 'Every weekday (Mon–Fri)';
     else if (rule.freq === 'weekly') {
-        const days = Array.from(new Set(rule.byDay)).sort((a, b) => a - b).map(i => rule.byDay.length > 2 ? WEEKDAYS[i].slice(0, 3) : WEEKDAYS[i]);
+        const days = Array.from(new Set(rule.byDay)).sort((a, b) => WEEK_ORDER.indexOf(a) - WEEK_ORDER.indexOf(b)).map(i => rule.byDay.length > 2 ? WEEKDAYS[i].slice(0, 3) : WEEKDAYS[i]);
         const list = days.length > 1 ? `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}` : (days[0] || '…');
         text = `${iv === 1 ? 'Every week' : `Every ${iv} weeks`} on ${list}`;
     } else {
@@ -2781,7 +2970,8 @@ function readRule() {
     };
 }
 function initRecurrenceUI() {
-    F('byDayList').innerHTML = WEEKDAYS.map((w, i) => `<label class="day-pick"><input type="checkbox" name="byDay" value="${i}" aria-label="${w}"><span aria-hidden="true">${w.slice(0, 3)}</span></label>`).join('');
+    // Monday first, like the calendar; values stay Date.getDay() numbers (0 = Sunday).
+    F('byDayList').innerHTML = WEEK_ORDER.map(i => { const w = WEEKDAYS[i]; return `<label class="day-pick"><input type="checkbox" name="byDay" value="${i}" aria-label="${w}"><span aria-hidden="true">${w.slice(0, 3)}</span></label>`; }).join('');
 }
 function resetRecurrence(dateStr) {
     document.querySelector('input[name="repeatMode"][value="once"]').checked = true;
@@ -2873,9 +3063,11 @@ function titleSimilarity(a, b) {
 }
 // duplicates: same title, date, start and end (blocks saving that date)
 // conflicts:  overlapping time with the same department / organiser, a company-wide or important event,
-//             or (for a BD & Project meeting) anything on the General calendar at that time (warning)
+//             or (for a BD & Project activity) anything on Suria Event at that time (warning)
 // similar:    a meeting with the same or a similar title on the same day (warning)
-// Same-room clashes are reported by the room check instead.
+// Same-room clashes are reported by the room check instead (it always covers every booking, private or not).
+// Private BD activities are compared only when cand.reveal is set (working in BD & Project Activity), so their
+// titles never surface on Suria Event.
 function findClashes(items, cand, ignore) {
     const res = { duplicates: [], conflicts: [], similar: [] };
     const s = toMinutes(cand.startTime), e = toMinutes(cand.endTime);
@@ -2883,6 +3075,7 @@ function findClashes(items, cand, ignore) {
     const org = String(cand.organiser || '').trim().toLowerCase();
     (items || []).forEach(it => {
         if (!it || isIgnored(it, ignore) || it.dateString !== cand.dateString || !isActive(it)) return;
+        if (!cand.reveal && isPrivateBd(it)) return;
         const is = toMinutes(it.startTime), ie = toMinutes(it.endTime);
         const overlap = !isNaN(s) && !isNaN(e) && !isNaN(is) && !isNaN(ie) && overlaps(s, e, is, ie);
         const sameTitle = !!title && normTitle(it.name) === title;
@@ -2893,7 +3086,7 @@ function findClashes(items, cand, ignore) {
         const reasons = [];
         if (cand.department && it.department === cand.department) reasons.push(`same department (${it.department})`);
         if (org && String(it.organiser || '').trim().toLowerCase() === org) reasons.push('same organiser');
-        if (cand.calendar === 'bd' && !isBdItem(it)) reasons.push('on the General Company Calendar');
+        if (cand.calendar === 'bd' && !isBdItem(it)) reasons.push('on Suria Event');
         if (it.eventCategory === 'Company Event') reasons.push('company-wide event');
         else if (it.important) reasons.push('important event');
         if (reasons.length) res.conflicts.push({ item: it, reasons });
@@ -2917,13 +3110,14 @@ async function planTargets(v) {
     return [{ dateString: v.date }];
 }
 
-const whichCal = (it) => isBdItem(it) ? 'BD & Project' : 'General';
+const whichCal = (it) => isBdItem(it) ? 'BD & Project Activity' : 'Suria Event';
 const clashLine = (it, extra = '') => `<b>${esc(it.name)}</b> · ${esc(timeRange(it))}${it.organiser ? ' · ' + esc(it.organiser) : ''} <span class="muted">(${esc(whichCal(it))}${locationText(it) ? ' · ' + esc(locationText(it)) : ''})</span>${extra}`;
 
 function renderLocationInfo(box, loc) {
-    if (loc === 'SGT' || loc === 'External' || loc === 'Online') {
+    const what = { SGT: 'SGT is', External: 'External venues are', Online: 'Online meetings are', StockTake: 'Stock Take is' }[loc];
+    if (what) {
         box.className = 'avail info';
-        box.innerHTML = `<div class="avail-head"><i class="fas fa-info-circle" aria-hidden="true"></i> ${loc === 'Online' ? 'Online meetings' : loc === 'External' ? 'External venues' : 'SGT'} ${loc === 'SGT' ? 'is' : 'are'} not a Suria meeting room, so no room booking is needed.</div>`;
+        box.innerHTML = `<div class="avail-head"><i class="fas fa-info-circle" aria-hidden="true"></i> ${what} not a Suria meeting room, so no room booking is needed.</div>`;
     } else { box.className = 'avail'; box.innerHTML = ''; }
 }
 
@@ -2932,7 +3126,8 @@ function renderSeriesRoom(box, perDate, roomId) {
     const name = esc(roomById(roomId).name);
     const busy = perDate.filter(p => p.room.state === 'occupied');
     const soft = perDate.filter(p => p.room.state === 'attention');
-    const list = (arr) => `<ul>${arr.slice(0, 8).map(p => `<li><b>${esc(fmtDate(p.target.dateString))}</b>: ${p.room.conflicts.map(c => esc(c.name) + ' · ' + esc(timeRange(c))).join('; ')}</li>`).join('')}${arr.length > 8 ? `<li>+${arr.length - 8} more</li>` : ''}</ul>`;
+    const reveal = revealFor('form');
+    const list = (arr) => `<ul>${arr.slice(0, 8).map(p => `<li><b>${esc(fmtDate(p.target.dateString))}</b>: ${p.room.conflicts.map(c => esc(shownName(c, reveal)) + ' · ' + esc(timeRange(c))).join('; ')}</li>`).join('')}${arr.length > 8 ? `<li>+${arr.length - 8} more</li>` : ''}</ul>`;
     if (!busy.length && !soft.length) {
         box.className = 'avail ok';
         box.innerHTML = `<div class="avail-head"><i class="fas fa-check-circle" aria-hidden="true"></i> Available — ${name} is free on all ${perDate.length} dates.</div>`;
@@ -2958,12 +3153,12 @@ function renderClashes(box, perDate, multi) {
     const cap = (arr) => arr.slice(0, 8).join('') + (arr.length > 8 ? `<li>+${arr.length - 8} more</li>` : '');
     if (!dup.length && !conf.length && !sim.length) {
         box.className = 'avail ok';
-        box.innerHTML = `<div class="avail-head"><i class="fas fa-check-circle" aria-hidden="true"></i> No duplicates or overlapping meetings found on the General or BD &amp; Project calendars.</div>`;
+        box.innerHTML = `<div class="avail-head"><i class="fas fa-check-circle" aria-hidden="true"></i> No duplicates or overlapping meetings found on Suria Event or BD &amp; Project Activity.</div>`;
         return;
     }
     const blockedAll = perDate.every(p => p.blocked);
     box.className = `avail ${dup.length && (!multi || blockedAll) ? 'bad' : 'warn'}`;
-    box.innerHTML = `<div class="avail-head"><i class="fas fa-${dup.length ? 'times-circle' : 'exclamation-triangle'}" aria-hidden="true"></i> Schedule check (General + BD &amp; Project calendars)</div>
+    box.innerHTML = `<div class="avail-head"><i class="fas fa-${dup.length ? 'times-circle' : 'exclamation-triangle'}" aria-hidden="true"></i> Schedule check (Suria Event + BD &amp; Project Activity)</div>
         ${dup.length ? `<div class="clash-group"><h4><i class="fas fa-clone" aria-hidden="true"></i> Exact duplicate — already on the calendar</h4><ul>${cap(dup)}</ul><p class="small">${multi ? 'These dates will be skipped so the meeting is not created twice.' : 'The same meeting already exists at this date and time, so it will not be created again.'}</p></div>` : ''}
         ${conf.length ? `<div class="clash-group"><h4><i class="fas fa-user-clock" aria-hidden="true"></i> Time conflicts</h4><ul>${cap(conf)}</ul></div>` : ''}
         ${sim.length ? `<div class="clash-group"><h4><i class="fas fa-equals" aria-hidden="true"></i> Similar meetings on the same day</h4><ul>${cap(sim)}</ul></div>` : ''}
@@ -3006,7 +3201,7 @@ async function runChecks({ forSave = false } = {}) {
         indexItems(items);
         const ignore = new Set(targets.map(t => t.key).filter(Boolean));
         const perDate = targets.map(t => {
-            const cand = { name: v.title, dateString: t.dateString, startTime: v.start, endTime: v.end, department: v.department, organiser: v.organiser, calendar: form.calendar, roomId };
+            const cand = { name: v.title, dateString: t.dateString, startTime: v.start, endTime: v.end, department: v.department, organiser: v.organiser, calendar: form.calendar, roomId, reveal: form.calendar === 'bd' };
             const room = roomId ? checkAvailability(items, { roomId, dateString: t.dateString, startTime: v.start, endTime: v.end, ignoreKey: ignore }) : { state: 'not-room', conflicts: [], suggestions: [] };
             const clash = findClashes(items, cand, ignore);
             const blocked = room.state === 'occupied' ? 'room' : clash.duplicates.length ? 'duplicate' : null;
@@ -3050,12 +3245,14 @@ function readForm() {
         trainCat: F('fTrainCat').value,
         trainSub: (document.querySelector('input[name="trainSub"]:checked') || {}).value || '',
         seats: F('fSeats').value.trim(),
+        trainer: F('fTrainer').value.trim(),
         date: F('fDate').value,
         start: F('fStart').value,
         end: F('fEnd').value,
         eventStatus: F('fStatus').value,
         important: F('fImportant').checked,
         location: F('fLocation').value,
+        subLocation: F('fSubLocation').value,
         external: F('fExternal').value.trim(),
         platform: F('fPlatform').value,
         link: F('fLink').value.trim(),
@@ -3065,6 +3262,8 @@ function readForm() {
         equipment: $$('input[name="equip"]:checked').map(b => b.value),
         equipOther: F('fEquipOther').value.trim(),
         food: F('fFood').value,
+        refreshment: readRefreshment(),   // 'yes' | 'no' | '' (not answered)
+        share: readShare(),               // BD only: also show the details on Suria Event
         notes: F('fNotes').value.trim()
     };
 }
@@ -3084,6 +3283,7 @@ function validate(v) {
             if (first) errors.push([first, 'Choose the training type.']);
         }
         need(/^\d+$/.test(v.seats) && Number(v.seats) >= 1, 'fSeats', 'Enter a seat limit of at least 1.');
+        if (trainerRequired()) need(v.trainer, 'fTrainer', 'Enter the trainer’s name.');
         need(v.session, 'fSession', 'Choose the session type.');
         if (v.session === 'External') need(v.sessionVenue, 'fSessionVenue', 'Enter the external session venue.');
         need(v.priority, 'fPriority', 'Choose a priority.');
@@ -3094,11 +3294,13 @@ function validate(v) {
     need(v.end, 'fEnd', 'Choose an end time.');
     if (v.start && v.end && toMinutes(v.end) <= toMinutes(v.start)) errors.push([F('fEnd'), 'End time must be after the start time.']);
     need(v.location, 'fLocation', 'Choose a location.');
+    if (v.location === 'StockTake') need(STOCK_TAKE_SITES.includes(v.subLocation), 'fSubLocation', 'Choose the Stock Take sublocation.');
     if (v.location === 'External') need(v.external, 'fExternal', 'Enter the external venue or address.');
     if (v.location === 'Online') {
         need(v.platform, 'fPlatform', 'Choose the online platform.');
         if (v.link) need(/^https?:\/\/\S+$/i.test(v.link), 'fLink', 'Enter a full link starting with https://');
     }
+    if (refreshmentApplies() && !v.refreshment) errors.push([document.querySelector('input[name="refreshment"]'), 'Choose Yes or No.', 'err-refreshment']);
     return errors;
 }
 
@@ -3106,7 +3308,9 @@ function buildPayload(v) {
     const isTraining = v.type === 'training';
     const room = roomById(v.location);
     const locationType = room ? 'room' : v.location;
-    const where = room ? room.name : v.location === 'External' ? v.external : v.location === 'Online' ? `Online – ${v.platform}` : 'SGT';
+    const where = room ? room.name : v.location === 'External' ? v.external : v.location === 'Online' ? `Online – ${v.platform}`
+        : v.location === 'StockTake' ? `Stock Take – ${v.subLocation}` : 'SGT';
+    const refreshment = refreshmentApplies() ? v.refreshment === 'yes' : null;
     const data = {
         name: v.title,
         recordType: isTraining ? 'training' : (v.category === 'Meeting' ? 'meeting' : 'event'),
@@ -3124,13 +3328,18 @@ function buildPayload(v) {
         important: v.important,
         locationType,
         roomId: room ? room.id : '',
+        subLocation: v.location === 'StockTake' ? v.subLocation : '',   // Stock Take sublocation
         externalVenue: v.location === 'External' ? v.external : '',
         onlinePlatform: v.location === 'Online' ? v.platform : '',
         meetingLink: v.location === 'Online' ? v.link : '',
         where,                                            // Check-In and Records show `where`
         notes: v.notes,
-        calendar: form.calendar                           // 'general' | 'bd' (BD & Project calendar)
+        refreshmentNeeded: refreshment,                   // true / false for meetings & trainings, null otherwise
+        calendar: form.calendar                           // 'general' (Suria Event) | 'bd' (BD & Project Activity)
     };
+    // BD only: show the details on Suria Event too? (Room occupancy is always visible and always checked.)
+    // Edited without BD access, the field is left untouched.
+    if (form.calendar === 'bd' && !F('shareWrap').hidden) data.shareToSuria = v.share;
     if (isTraining) {
         const subs = TRAINING_CATEGORIES[v.trainCat] || [];
         Object.assign(data, {
@@ -3141,7 +3350,8 @@ function buildPayload(v) {
             priority: v.priority,
             equipment: v.equipment,
             equipmentOther: v.equipment.includes('Others') ? v.equipOther : '',
-            foodBeverage: v.food
+            foodBeverage: refreshment ? v.food : 'No',   // same field and values as before
+            trainerName: v.trainer
         });
     } else data.category = v.category;
     return data;
@@ -3153,6 +3363,7 @@ F('eventForm').addEventListener('submit', async (e) => {
     $$('#eventForm [aria-invalid]').forEach(clearError);
     F('err-trainSub').textContent = '';
     F('err-byDay').textContent = '';
+    F('err-refreshment').textContent = '';
     F('formError').hidden = true;
     const v = readForm();
     const errors = [...validate(v), ...validateRule(v)];
@@ -3260,7 +3471,12 @@ F('eventForm').addEventListener('submit', async (e) => {
 
 // Form field behaviour
 $$('input[name="recType"]').forEach(r => r.addEventListener('change', () => applyType(currentType())));
-F('fCategory').addEventListener('change', () => { if (F('fCategory').value === 'Training') applyType('training'); });
+F('fCategory').addEventListener('change', () => { if (F('fCategory').value === 'Training') applyType('training'); else applyRefreshment(); });
+$$('input[name="refreshment"]').forEach(r => r.addEventListener('change', () => {
+    F('err-refreshment').textContent = '';
+    $$('input[name="refreshment"]').forEach(x => x.removeAttribute('aria-invalid'));
+    applyRefreshment();
+}));
 F('fTrainCat').addEventListener('change', () => renderTrainSubs(F('fTrainCat').value));
 F('fLocation').addEventListener('change', applyLocation);
 F('fSession').addEventListener('change', applySession);
@@ -3367,7 +3583,9 @@ $('#userBtn').addEventListener('click', () => {
     $('#userBtn').setAttribute('aria-expanded', String(open));
     if (open) $('#userMenu a, #userMenu button').focus();
 });
-document.addEventListener('click', (e) => { if (!e.target.closest('.tb-user')) closeUserMenu(); });
+// Close when tapping/clicking anywhere else. pointerdown works on iPhone too, where taps on plain areas don't
+// always produce a click on the page.
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.tb-user')) closeUserMenu(); });
 $('.tb-user').addEventListener('keydown', (e) => {
     if ($('#userMenu').hidden) return;
     const items = $$('#userMenu a, #userMenu button');
@@ -3376,7 +3594,10 @@ $('.tb-user').addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
 });
-$('.tb-user').addEventListener('focusout', (e) => { if (!e.currentTarget.contains(e.relatedTarget)) closeUserMenu(); });
+// Keyboard: close when Tab moves focus out of the menu. Only when focus really lands elsewhere (relatedTarget set):
+// on iPhone / Safari a tapped link does not take focus, so relatedTarget is null and closing here would hide the menu
+// before the tap reaches the link (Training Records, Training Check-In, Home and Log out did nothing on phones).
+$('.tb-user').addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closeUserMenu(); });
 $('#logoutBtn').addEventListener('click', async () => {
     try { await signOut(auth); } finally { window.location.replace('login_pg.html'); }
 });
