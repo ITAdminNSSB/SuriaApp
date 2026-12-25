@@ -35,7 +35,10 @@
 .field .plant-choice:hover{background:#fbeeee}
 .field .plant-choice input{appearance:auto;accent-color:#D91A1A;width:19px;height:19px;min-width:19px;padding:0;border:0;border-radius:4px;margin:0;cursor:pointer;outline-offset:2px}
 .plant-picker-hint{font-size:11px;color:#7a6a6b;line-height:1.55;border-top:1px solid #eadfdf;padding:8px 7px 2px;margin-top:6px}
-@media(max-width:650px){.plant-picker-menu{left:0;width:max(100%,270px)}.plant-picker-toggle{font-size:12px}}
+@media(max-width:650px){.plant-picker-menu{left:0;width:max(100%,270px)}.plant-picker-toggle{font-size:12px}.dept-field .plant-picker-menu{left:auto;right:0}}
+/* Keep an open menu above the picker next to it */
+.plant-field:has(.plant-picker-toggle[aria-expanded="true"]){z-index:10}
+#rNo,#rDept{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -63,7 +66,18 @@
     </div>
   </div>
 </div>
-<div class="field"><label for="departmentFilter">Department</label><select id="departmentFilter"><option value="">All Departments</option><option value="HRA">HRA</option><option value="FNA">FNA</option><option value="MDO">MDO</option><option value="BD&amp;Project">BD&amp;Project</option><option value="SALES">SALES</option><option value="PVD">PVD</option><option value="SPECIAL PROJECT">SPECIAL PROJECT</option><option value="QMS">QMS</option><option value="QAQC">QAQC</option><option value="PE/LPS">PE/LPS</option><option value="MAINTENANCE">MAINTENANCE</option><option value="PROD">PROD</option><option value="PPCL">PPCL</option><option value="SYNERGY">SYNERGY</option><option value="SGTSB">SGTSB</option><option value="PPIC-STAMPING">PPIC-STAMPING</option><option value="PROD-STAMPING">PROD-STAMPING</option><option value="PROD-STAMPING-DIEMTCE">PROD-STAMPING-DIEMTCE</option><option value="QC-STAMPING">QC-STAMPING</option></select></div>
+<div class="field plant-field dept-field"><label id="deptFilterLabel">Department</label>
+  <div class="plant-picker" id="deptPicker">
+    <button id="deptPickerBtn" type="button" class="plant-picker-toggle" aria-controls="deptPickerMenu" aria-expanded="false" aria-haspopup="true" aria-labelledby="deptFilterLabel deptPickerText">
+      <span id="deptPickerText">All Departments</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </button>
+    <div id="deptPickerMenu" class="plant-picker-menu" role="group" aria-labelledby="deptFilterLabel" hidden>
+      <div class="plant-quick-actions"><button type="button" id="deptAllBtn">Select all</button><button type="button" id="deptClearBtn">Clear</button></div>
+      <div id="deptChoices"></div>
+      <div class="plant-picker-hint">Tick one or more departments. They are combined in one statement, with separate figures in the Department Summary.</div>
+    </div>
+  </div>
+</div>
 <div class="field"><label for="unitRate">Invoice Unit Price (RM)</label><input id="unitRate" inputmode="decimal" type="number" min="0" max="9999" step="0.01" value="5.50"></div>
 </div>
 <div id="legacyVerification" style="display:none;margin-top:14px;padding:12px 14px;background:#fff9eb;border:1px solid #f1d393;border-radius:12px;color:#754c05;font-size:12px"><label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-weight:750"><input type="checkbox" id="verifiedUnassigned" style="width:18px;height:18px;flex:none;margin-top:1px"> I have checked the vendor service dates, plants and shifts. Include vendor-unassigned legacy orders as PROVISIONAL quantities for this vendor.</label><div style="margin:6px 0 0 27px;line-height:1.5">Management only. This does not alter Firebase records. Never use this option without verifying which vendor supplied those meals.</div></div>
@@ -73,7 +87,7 @@
 <div id="queryNotice" class="alert not-print" style="margin:12px 0 16px;display:none;background:#fff2f2;border-color:#f5b9b9;color:#8a2020"><strong id="queryNoticeTitle">Firebase status</strong><p id="queryNoticeText"></p></div>
 <div class="reportActions" id="reportActions"><button id="downloadSummary" class="btn outline"><i class="fas fa-file-csv"></i>Daily CSV</button><button id="downloadOrders" class="btn outline"><i class="fas fa-file-excel"></i>Order Details CSV</button><button id="printBtn" class="btn print"><i class="fas fa-print"></i>Print / Save PDF</button></div>
 <section class="card invoice" id="report">
-<div class="doc-head"><div><h2>SURIA COMPONENT MANUFACTURING (M) SDN BHD</h2><p>Lot 536, Jalan TUDM, Pekan Subang,</p><p>Seksyen U6, 40150, Shah Alam, Selangor</p><p>Tel: 03-7831 9999</p><p><b>Generated from SURIA Canteen Management System</b></p></div><div class="doc-right"><h2>VENDOR MEAL STATEMENT</h2><div class="tag" id="reportTag">VERIFY BEFORE PAYMENT</div><p><strong>Vendor:</strong> <span id="rVendor"></span></p><p><strong>Statement No.:</strong> <span id="rNo"></span></p><p><strong>Service Period:</strong> <span id="rPeriod"></span></p><p><strong>Plant:</strong> <span id="rPlant"></span></p><p><strong>Created:</strong> <span id="rGenerated"></span></p></div></div>
+<div class="doc-head"><div><h2>SURIA COMPONENT MANUFACTURING (M) SDN BHD</h2><p>Lot 536, Jalan TUDM, Pekan Subang,</p><p>Seksyen U6, 40150, Shah Alam, Selangor</p><p>Tel: 03-7831 9999</p><p><b>Generated from SURIA Canteen Management System</b></p></div><div class="doc-right"><h2>VENDOR MEAL STATEMENT</h2><div class="tag" id="reportTag">VERIFY BEFORE PAYMENT</div><p><strong>Vendor:</strong> <span id="rVendor"></span></p><p><strong>Statement No.:</strong> <span id="rNo"></span></p><p><strong>Service Period:</strong> <span id="rPeriod"></span></p><p><strong>Plant:</strong> <span id="rPlant"></span></p><p><strong>Department(s):</strong> <span id="rDept"></span></p><p><strong>Created:</strong> <span id="rGenerated"></span></p></div></div>
 <div class="stats"><div class="stat blue"><label>Total Ordered</label><strong id="mOrdered">0</strong></div><div class="stat green"><label>Claimed / Scanned</label><strong id="mClaimed">0</strong></div><div class="stat amber"><label>Not Claimed</label><strong id="mUnclaimed">0</strong></div><div class="stat"><label>Claim Rate</label><strong id="mRate">0%</strong></div><div class="stat green"><label>Invoice Estimate</label><strong id="mAmount">RM 0.00</strong></div></div>
 <div class="mini"><span><strong>Unique staff:</strong> <b id="mStaff">0</b></span><span><strong>Day shift orders:</strong> <b id="mDay">0</b></span><span><strong>Night shift orders:</strong> <b id="mNight">0</b></span><span><strong>Unknown shift:</strong> <b id="mUnknown">0</b></span><span><strong>Unmatched scan records:</strong> <b id="mOrphan">0</b></span></div>
 <div id="coverage" class="alert" role="status"><strong>Checking records...</strong><p></p></div>
@@ -86,6 +100,8 @@
 <div class="table-wrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Ordered</th><th>Claimed</th><th>Unclaimed</th><th>Claim Rate</th><th>Amount (RM)</th></tr></thead><tbody id="shiftRows"></tbody></table></div>
 <div class="section-head"><h3>Location Summary</h3><p>Separate plant figures, even for a combined date range</p></div>
 <div class="table-wrap"><table><thead><tr><th>Plant</th><th>Ordered</th><th>Claimed</th><th>Unclaimed</th><th>Day</th><th>Night</th><th>Unknown Shift</th><th>Invoice Amount</th></tr></thead><tbody id="plantRows"></tbody></table></div>
+<div class="section-head"><h3>Department Summary</h3><p>Separate figures for each selected department</p></div>
+<div class="table-wrap"><table><thead><tr><th>Department</th><th>Ordered</th><th>Claimed</th><th>Unclaimed</th><th>Day</th><th>Night</th><th>Unknown Shift</th><th>Invoice Amount</th></tr></thead><tbody id="deptRows"></tbody><tfoot id="deptFoot" class="tfoot"></tfoot></table></div>
 <div class="section-head"><h3>Reconciliation &amp; Payment Basis</h3></div>
 <div class="explain"><div class="note"><strong>How this statement is calculated</strong><p>Invoice estimate uses ordered quantity × the selected vendor unit price. This matches the quantity × price presentation in the example vendor invoice; it does not automatically confirm payment liability. The existing system's claimed/unclaimed charge estimate is shown separately for review. Actual vendor-supplied quantities and the applicable contract must be verified before payment.</p><p id="reportNotes"></p></div><div class="note"><table class="breakdown"><tbody><tr><td>Ordered Meals × Unit Price</td><td id="bSupply">RM 0.00</td></tr><tr><td>Claimed Meals (system rates)</td><td id="bClaimed">RM 0.00</td></tr><tr><td>Unclaimed Meals (system rates)</td><td id="bUnclaimed">RM 0.00</td></tr><tr><td>Confirmed Scan Penalties</td><td id="bPenalties">– RM 0.00</td></tr><tr><td>Approved Short Supply</td><td id="bShort">– RM 0.00</td></tr><tr class="total"><td>System Settlement Estimate*</td><td id="bSettlement">RM 0.00</td></tr></tbody></table><p class="caption">*System settlement uses saved order rates when available; otherwise default claimed RM5.50 and unclaimed RM7.50. It may differ from supplier invoice total. It is not approval to pay.</p></div></div>
 <div id="exceptionsPanel" class="alert" style="display:none"><strong>Reconciliation exceptions</strong><p id="exceptionsText"></p></div>
@@ -145,18 +161,47 @@ function setPlantSelection(plants){
  document.querySelectorAll('input[name="plantChoice"]').forEach(el=>{el.checked=wanted.has(el.value)});
  updatePlantSelection();
 }
+const DEPARTMENTS=['HRA','FNA','MDO','BD&Project','SALES','PVD','SPECIAL PROJECT','QMS','QAQC','PE/LPS','MAINTENANCE','PROD','PPCL','SYNERGY','SGTSB','PPIC-STAMPING','PROD-STAMPING','PROD-STAMPING-DIEMTCE','QC-STAMPING'];
+function selectedDepts(){
+ const checked=new Set([...document.querySelectorAll('input[name="deptChoice"]:checked')].map(el=>el.value));
+ return DEPARTMENTS.filter(d=>checked.has(d));
+}
+// Everything ticked means "no department filter", so orders with a blank or unlisted department still count.
+const isAllDepts=depts=>depts.length===DEPARTMENTS.length;
+function closeDeptPicker(){
+ $('deptPickerMenu').hidden=true;
+ $('deptPickerBtn').setAttribute('aria-expanded','false');
+}
+function updateDeptSelection(){
+ const depts=selectedDepts();
+ $('deptPickerText').textContent=!depts.length?'Select department(s)':isAllDepts(depts)?'All Departments':depts.length<=2?depts.join(' + '):`${depts.length} departments selected`;
+ $('deptPickerBtn').title=!depts.length?'Tick at least one department':isAllDepts(depts)?'All Departments':depts.join(', ');
+ hideReport();
+}
+function setAllDepts(checked){
+ document.querySelectorAll('input[name="deptChoice"]').forEach(el=>{el.checked=checked;});
+ updateDeptSelection();
+}
 
 const VENDOR_ROLES=new Set(['canteen_trial','vendor']);
 // Management roles can review invoices for multiple vendors; normal staff cannot.
 const ADMIN_ROLES=new Set(['canteen1_admin','canteen_admin','hr_admin','admins','admin']);
 const hasInvoicePermission=profile=>profile.canteenInvoiceAccess===true||profile.permissions?.canteenInvoice===true;
 const DEFAULT_RATES={supplier:5.50,claimed:5.50,unclaimed:7.50,employee:2.00,penalty:2.00};
-// Historic trial roster only. Used as a *provisional* source for untagged orders,
-// never as verified vendor ownership and never as proof of invoice liability.
-const TRIAL_WINDOWS={
- 'Al Arbai':{start:'2026-10-01',end:'2026-10-30'},
- 'Mirasa':{start:'2026-11-01',end:'2026-11-30'}
+// Vendor supply periods, confirmed from the scanner accounts used in canteen_claimed.
+// Only used for days with no vendor scan at all; otherwise that day's scans decide the vendor.
+// When a new vendor starts, add its period here and its scanner login below.
+const VENDOR_PERIODS=[
+ {vendor:'Al Arbai',start:'2026-10-01',end:'2026-10-31'},
+ {vendor:'Mirasa',start:'2026-11-01',end:'2026-12-05'},
+ {vendor:'Sireh Legasi',start:'2026-12-07',end:'2026-12-25'}
+];
+const VENDOR_SCANNERS={
+ 'alarbai@gmail.com':'Al Arbai',
+ 'mirasa@gmail.com':'Mirasa',
+ 'sirehlegasi@gmail.com':'Sireh Legasi'
 };
+const scannerEmailFor=vendor=>Object.keys(VENDOR_SCANNERS).find(k=>VENDOR_SCANNERS[k]===vendor)||'';
 const VENDOR_ALIASES={
  'Al Arbai':['Al Arbai','Alarbai','ALARBAI','AL ARBAI'],
  'Mirasa':['Mirasa','MIRASA'],
@@ -279,7 +324,7 @@ function reconcile(allOrders,allScans,session,unitRate,from,to){
   const own=matched.filter(c=>scanOwner(c,session).owned);
   const foreign=matched.filter(c=>scanOwner(c,session).foreign);
   const anonymous=matched.filter(c=>scanOwner(c,session).unknown);
-  if(foreign.length){exceptions.conflicts++;continue;}
+  if(foreign.length){if(owner.owned)exceptions.conflicts++;continue;}
   // Order assignment or verified vendor scan is required before the order is billable.
   const isOurs=owner.owned||own.length>0;
   if(!isOurs){unassigned.push(o);continue;}
@@ -304,7 +349,7 @@ function reconcile(allOrders,allScans,session,unitRate,from,to){
   const claimedRate=posRate(o.vendorClaimClaimed??o.nssbSubsidy,DEFAULT_RATES.claimed);
   const unclaimedRate=posRate(o.vendorClaimUnclaimed??o.mealPrice,DEFAULT_RATES.unclaimed);
   const penalty=penalties(o),short=shortSupply(o);
-  report.push({id:String(o.id),serviceDate:day,plant:plant(o),department:String(o.department||'Not specified'),employeeId:staff(o),userId:uid(o),shift,quantity,claimed,unclaimed,unitRate,invoiceAmount,claimedRate,unclaimedRate,claimedPay:claimed*claimedRate,unclaimedPay:unclaimed*unclaimedRate,penalty,short,evidence:claimed?(own.length?'Vendor scanner':'Order-linked scanner'):'No confirmed scan',origin:owner.owned?'Order vendor assignment':'Vendor scan matching'});
+  report.push({id:String(o.id),serviceDate:day,plant:plant(o),department:String(o.department||'Not specified'),employeeId:staff(o),userId:uid(o),shift,quantity,claimed,unclaimed,unitRate,invoiceAmount,claimedRate,unclaimedRate,claimedPay:claimed*claimedRate,unclaimedPay:unclaimed*unclaimedRate,penalty,short,evidence:claimed?(own.length?'Vendor scanner':'Order-linked scanner'):'No confirmed scan',inferred:Boolean(o.vendorInferred&&!own.length),origin:own.length?'Vendor scan matching':o.vendorInferred?'PROVISIONAL - vendor supplying on this date':'Order vendor assignment'});
  }
  // Don't turn orphan scans into extra orders; show them as unmatched evidence for review.
  const uniqueOrphan=new Set();
@@ -342,7 +387,32 @@ function resolveScansForAdmin(scans){
  return scans.map(c=>{
   if(assignedVendor(c))return c;
   const scannerEmail=String(c.scannedByEmail||c.scannerEmail||'').trim().toLowerCase();
+  if(VENDOR_SCANNERS[scannerEmail])return {...c,scanVendorName:VENDOR_SCANNERS[scannerEmail]};
   return verifiedEmail&&scannerEmail===verifiedEmail?{...c,scanVendorName:session.vendor}:c;
+ });
+}
+// Orders are saved without a vendor, so an unscanned meal carries no vendor of its own.
+// One vendor supplies the canteen per day: use the vendor whose account scanned that day,
+// or the supply period when nothing was scanned. Mixed-vendor days stay unassigned.
+function vendorByDay(claims,s){
+ const seen=new Map();
+ for(const c of claims){
+  if(!validScan(c))continue;
+  const day=claimDay(c),vendor=scanOwner(c,s).owned?canonicalVendor(s.vendor):canonicalVendor(assignedVendor(c));
+  if(!day||!vendor)continue;
+  if(!seen.has(day))seen.set(day,new Set());seen.get(day).add(vendor);
+ }
+ return day=>{
+  const vendors=seen.get(day);
+  if(vendors)return vendors.size===1?[...vendors][0]:'';
+  return VENDOR_PERIODS.find(p=>day>=p.start&&day<=p.end)?.vendor||'';
+ };
+}
+function assignOrdersByDay(orders,dayVendor){
+ return orders.map(o=>{
+  if(assignedVendor(o))return o;
+  const vendor=dayVendor(serviceDay(o));
+  return vendor?{...o,assignedVendorName:vendor,vendorInferred:true}:o;
  });
 }
 onAuthStateChanged(auth,async user=>{
@@ -365,7 +435,7 @@ onAuthStateChanged(auth,async user=>{
    $('adminVendor').innerHTML='<option value="">Select a vendor...</option>'+Object.keys(VENDOR_ALIASES).map(name=>`<option value="${safe(name)}">${safe(name)}</option>`).join('');
    $('adminVendor').value=VENDOR_ALIASES[profileVendor]?profileVendor:'';
    session.vendor=$('adminVendor').value;
-   $('adminScannerEmail').value=session.vendor==='Al Arbai'?'alarbai@gmail.com':'';
+   $('adminScannerEmail').value=scannerEmailFor(session.vendor);
    $('loggedVendor').textContent='Canteen Admin';
    $('readyText').textContent='Admin access • Choose vendor to review';
    $('generateBtn').disabled=!session.vendor;
@@ -378,7 +448,7 @@ onAuthStateChanged(auth,async user=>{
  }catch(e){console.error('Canteen invoice authentication error',e);deny(isQuotaError(e)?'Firestore quota exceeded (resource-exhausted). Account permission cannot be verified until database reads are available. Check Firebase Console > Firestore Usage/Billing.':'Unable to confirm your account permission. Please check Firestore security rules. '+explainFetchError(e));}
 });
 // Source fetch policy: <= 2 server queries on normal invoice generation.
-// Query one service-date range of orders and one scanner-email (vendor) or
+// Query one order-date range of orders and one scanner-email (vendor) or
 // service-date (admin) range of claims; do attribution and matching in memory.
 // A single fallback is permitted only for truly empty legacy results.
 async function readQuery(q,label,{allowCache=false}={}){
@@ -397,13 +467,17 @@ async function readQuery(q,label,{allowCache=false}={}){
  }
 }
 async function fetchInvoiceSources(s,from,to){
- const ordersQ=query(ordersRef,where('serviceDate','>=',from),where('serviceDate','<=',to));
+ // Same field as the View Orders page. Manual staff and visitor orders are saved without
+ // serviceDate, so a serviceDate query silently leaves them out of the invoice.
+ const low=Timestamp.fromDate(new Date(`${from}T00:00:00+08:00`));
+ const high=Timestamp.fromDate(new Date(`${addDays(to,1)}T00:00:00+08:00`));
+ const ordersQ=query(ordersRef,where('orderDate','>=',low),where('orderDate','<',high));
  const claimsQ=s.isAdmin
   ?query(claimsRef,where('serviceDate','>=',from),where('serviceDate','<=',to))
   :query(claimsRef,where('scannedByEmail','==',s.email));
  // Two queries only. One query returning data and the other failing is NOT success.
  const res=await Promise.allSettled([
-   readQuery(ordersQ,'canteen_orders / serviceDate',{allowCache:true}),
+   readQuery(ordersQ,'canteen_orders / orderDate',{allowCache:true}),
    readQuery(claimsQ,s.isAdmin?'canteen_claimed / serviceDate':'canteen_claimed / scannedByEmail',{allowCache:true})
  ]);
  const errors=res.filter(x=>x.status==='rejected').map(x=>x.reason);
@@ -411,13 +485,11 @@ async function fetchInvoiceSources(s,from,to){
  const [orderRead,claimRead]=res.map(x=>x.value);
  let orders=orderRead.rows,claims=claimRead.rows;
  const warnings=[],sources=[orderRead,claimRead];
- // Legacy order docs may use Timestamp orderDate instead of serviceDate.
+ // Older order docs may hold only serviceDate, without a Timestamp orderDate.
  // Only ask for that alternative when primary query returned absolutely nothing.
  if(!orders.length){
-  const low=Timestamp.fromDate(new Date(`${from}T00:00:00+08:00`));
-  const high=Timestamp.fromDate(new Date(`${addDays(to,1)}T00:00:00+08:00`));
-  const alternative=await readQuery(query(ordersRef,where('orderDate','>=',low),where('orderDate','<',high)),
-    'canteen_orders / legacy orderDate',{allowCache:true});
+  const alternative=await readQuery(query(ordersRef,where('serviceDate','>=',from),where('serviceDate','<=',to)),
+    'canteen_orders / legacy serviceDate',{allowCache:true});
   sources.push(alternative);orders=alternative.rows;
  }
  if(!claims.length&&!s.isAdmin){
@@ -458,9 +530,12 @@ function render(rows,recon,filters,warnings,meta){
  $('unassignedRows').innerHTML=[...unassignedMap.values()].sort((a,b)=>a.day.localeCompare(b.day)||a.plant.localeCompare(b.plant)).map(b=>`<tr><td>${fmtDate(b.day)}</td><td>${safe(b.plant)}</td><td>${integer(b.dayQty)}</td><td>${integer(b.nightQty)}</td><td>${integer(b.unknownQty)}</td><td class="warn-cell">${integer(b.dayQty+b.nightQty+b.unknownQty)}</td></tr>`).join('');
  const perDay=new Map(rowDateKeys(filters.from,filters.to).map(d=>[d,createBucket(d)]));
  const perPlant=new Map(PLANTS.map(p=>[p,createBucket(p)]));
+ const allDepts=isAllDepts(filters.depts);
+ const perDept=new Map((allDepts?[]:filters.depts).map(d=>[d,createBucket(d)]));
  const perShift=new Map();
  rows.forEach(r=>{
   addBucket(perDay.get(r.serviceDate),r);addBucket(perPlant.get(r.plant),r);
+  if(!perDept.has(r.department))perDept.set(r.department,createBucket(r.department));addBucket(perDept.get(r.department),r);
   const k=r.serviceDate+'|'+r.shift;
   if(!perShift.has(k))perShift.set(k,createBucket(k));addBucket(perShift.get(k),r);
  });
@@ -470,14 +545,19 @@ function render(rows,recon,filters,warnings,meta){
  const shifts=['Day','Night','Unknown'];
  $('shiftRows').innerHTML=dayEntries.flatMap(([d])=>shifts.map(s=>{const b=perShift.get(d+'|'+s);if(!b||!b.ordered)return '';return `<tr><td>${fmtDate(d)}</td><td>${safe(s)}</td><td class="strong">${integer(b.ordered)}</td><td class="yes-cell">${integer(b.claimed)}</td><td class="${b.unclaimed?'warn-cell':''}">${integer(b.unclaimed)}</td><td>${ratePercent(b.claimed,b.ordered)}</td><td class="money">${money(b.supply)}</td></tr>`;})).join('')||'<tr><td colspan="7">No shift data available for this period.</td></tr>';
  $('plantRows').innerHTML=[...perPlant.entries()].filter(([p])=>filters.plants.includes(p)).map(([p,b])=>`<tr><td class="strong">${safe(p)}</td><td>${integer(b.ordered)}</td><td class="yes-cell">${integer(b.claimed)}</td><td class="${b.unclaimed?'warn-cell':''}">${integer(b.unclaimed)}</td><td>${integer(b.day)}</td><td>${integer(b.night)}</td><td>${integer(b.unknown)}</td><td class="money">${money(b.supply)}</td></tr>`).join('');
+ const deptCells=b=>`<td>${integer(b.ordered)}</td><td class="yes-cell">${integer(b.claimed)}</td><td class="${b.unclaimed?'warn-cell':''}">${integer(b.unclaimed)}</td><td>${integer(b.day)}</td><td>${integer(b.night)}</td><td>${integer(b.unknown)}</td><td class="money">${money(b.supply)}</td>`;
+ const deptEntries=[...perDept.entries()];
+ if(allDepts)deptEntries.sort((a,b)=>a[0].localeCompare(b[0]));
+ $('deptRows').innerHTML=deptEntries.map(([d,b])=>`<tr><td class="strong">${safe(d)}</td>${deptCells(b)}</tr>`).join('')||'<tr><td colspan="8">No department data available for this period.</td></tr>';
+ $('deptFoot').innerHTML=`<tr><td>TOTAL</td>${deptCells(total)}</tr>`;
  $('mOrdered').textContent=integer(total.ordered);$('mClaimed').textContent=integer(total.claimed);$('mUnclaimed').textContent=integer(total.unclaimed);$('mRate').textContent=ratePercent(total.claimed,total.ordered);$('mAmount').textContent=money(total.supply);$('mStaff').textContent=integer(total.staff.size);$('mDay').textContent=integer(total.day);$('mNight').textContent=integer(total.night);$('mUnknown').textContent=integer(total.unknown);$('mOrphan').textContent=integer(recon.exceptions.unmatched);
- $('rVendor').textContent=session.vendor;$('rPeriod').textContent=`${fmtDate(filters.from)} - ${fmtDate(filters.to)}`;$('rPlant').textContent=plantSelectionLabel(filters.plants);
+ $('rVendor').textContent=session.vendor;$('rPeriod').textContent=`${fmtDate(filters.from)} - ${fmtDate(filters.to)}`;$('rPlant').textContent=plantSelectionLabel(filters.plants);$('rDept').textContent=allDepts?'All Departments':filters.depts.join(', ');
  const code=normalText(session.vendor).slice(0,12).toUpperCase()||'VENDOR',scope=plantSelectionCode(filters.plants);
- $('rNo').textContent=`CANTEEN-${code}-${filters.from.replaceAll('-','')}-${filters.to.replaceAll('-','')}-${scope}${filters.dept?'-'+filters.dept.replace(/[^a-z0-9]/gi,'').toUpperCase():''}`;
+ $('rNo').textContent=`CANTEEN-${code}-${filters.from.replaceAll('-','')}-${filters.to.replaceAll('-','')}-${scope}${allDepts?'':'-'+filters.depts.map(d=>d.replace(/[^a-z0-9]/gi,'').toUpperCase()).join('-')}`;
  $('rGenerated').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date())+' MYT';
  $('bSupply').textContent=money(total.supply);$('bClaimed').textContent=money(total.claimedPay);$('bUnclaimed').textContent=money(total.unclaimedPay);$('bPenalties').textContent='– '+money(total.penalty);$('bShort').textContent='– '+money(total.short);$('bSettlement').textContent=money(total.claimedPay+total.unclaimedPay-total.penalty-total.short);
  const future=filters.to>=dateMY();
- const danger=Boolean(meta.assumedCount||warnings.length||recon.unassigned.length||recon.exceptions.unmatched||recon.exceptions.conflicts||recon.exceptions.duplicates||recon.exceptions.orderNoScan||total.unknown||future||!meta.fullCoverage||!rows.length);
+ const danger=Boolean(meta.assumedCount||meta.inferredCount||warnings.length||recon.unassigned.length||recon.exceptions.unmatched||recon.exceptions.conflicts||recon.exceptions.duplicates||recon.exceptions.orderNoScan||total.unknown||future||!meta.fullCoverage||!rows.length);
  $('reportTag').textContent=danger?'PROVISIONAL • CHECK EXCEPTIONS':'SYSTEM RECONCILIATION';$('reportTag').className='tag'+(danger?' warning':'');
  const coverage=$('coverage');coverage.classList.toggle('good',!danger);
  coverage.querySelector('strong').textContent=!meta.fullCoverage?'Vendor-linked records only — complete unclaimed coverage NOT confirmed':recon.unassigned.length?`${integer(recon.unassigned.length)} orders have no verified vendor assignment`:danger?'Review the issues below before payment':'System order quantities and scanner claims reconciled';
@@ -505,6 +585,7 @@ function render(rows,recon,filters,warnings,meta){
  if(total.unknown)problems.push(`${integer(total.unknown)} meal(s) with unrecognised shift`);
  if(future)problems.push('Current or future service dates need final claim confirmation');
  if(meta.assumedCount)problems.push(`${integer(meta.assumedCount)} unassigned order(s) provisionally allocated by management (not verified against original invoice)`);
+ if(meta.inferredCount)problems.push(`${integer(meta.inferredCount)} order(s) without a vendor scan included because ${session.vendor} was the canteen vendor on that date (confirm before payment)`);
  if(!meta.fullCoverage)problems.push('Full historical/date-scoped order coverage not verified');
  if(warnings.length)problems.push(`${integer(warnings.length)} Firestore queries were denied or failed`);
  if(!rows.length)problems.push('No verified vendor-attributed orders found for this filter');
@@ -516,37 +597,36 @@ function render(rows,recon,filters,warnings,meta){
 async function generate(){
  if(!session)return;
  if(!session.vendor)return status('Please select a vendor before generating the invoice.','error');
- const from=$('startDate').value,to=$('endDate').value,dept=$('departmentFilter').value,plants=selectedPlants(),rate=Number($('unitRate').value);
+ const from=$('startDate').value,to=$('endDate').value,depts=selectedDepts(),plants=selectedPlants(),rate=Number($('unitRate').value);
  const includeVerified=session.isAdmin&&$('verifiedUnassigned').checked;
  if(!iso.test(from)||!iso.test(to)||from>to)return status('Please enter a valid billing start and end date.','error');
  if(daysBetween(from,to)>MAX_DAYS)return status(`Limit each statement to ${MAX_DAYS} days.`, 'error');
  if(!Number.isFinite(rate)||rate<0||rate>9999)return status('Enter a valid vendor price per meal (RM0.00 to RM9999.00).','error');
  if(plants.length===0)return status('Tick at least one Plant / Location before generating the invoice.','error');
+ if(depts.length===0)return status('Tick at least one Department before generating the invoice.','error');
+ const inDepts=d=>isAllDepts(depts)||depts.includes(d);
  const btn=$('generateBtn');btn.disabled=true;$('adminVendor').disabled=true;
  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>Reading orders & scans…';
  hideReport();clearNotice();status('Reading Firestore (two primary queries; no repeated vendor-field search)…');
  try{
   const result=await fetchInvoiceSources(session,from,to);
-  const {orders,usingCache,sources}=result;
+  const {usingCache,sources}=result;
   const warnings=[...result.warnings];
   const claims=session.isAdmin?resolveScansForAdmin(result.claims):result.claims;
+  const dayVendor=vendorByDay(claims,session);
+  const orders=assignOrdersByDay(result.orders,dayVendor);
   const scanEmailPresent=claims.filter(c=>String(c.scannedByEmail||'').trim()).length;
   const scannerEmailMatches=claims.filter(c=>String(c.scannedByEmail||'').trim().toLowerCase()===session.email).length;
   const diag={ordersRead:orders.length,claimsRead:claims.length,scannedByEmailPresent:scanEmailPresent,scannerEmailMatches,
    dateOrderResult:orders.length,dateClaimResult:session.isAdmin?claims.length:null,
    fetchMode:sources.map(r=>`${r.label} = ${r.rows.length} (${r.source})`).join(' | ')};
   const recon=reconcile(orders,claims,session,rate,from,to);
-  const rows=recon.report.filter(x=>plants.includes(x.plant)&&(!dept||x.department===dept));
-  const filteredUnknown=recon.unassigned.filter(x=>plants.includes(plant(x))&&(!dept||String(x.department||'')===dept));
-  // Unidentified legacy orders from a documented trial period can be displayed
-  // as provisional, but are NOT scan-verified supplier assignment or a final bill.
-  const window=TRIAL_WINDOWS[session.vendor];
-  const trialCandidates=filteredUnknown.filter(o=>window&&serviceDay(o)>=window.start&&serviceDay(o)<=window.end);
-  const includeTrial=Boolean(!session.isAdmin && trialCandidates.length && window);
-  const assigned=includeVerified?filteredUnknown:includeTrial?trialCandidates:[];
+  const rows=recon.report.filter(x=>plants.includes(x.plant)&&inDepts(x.department));
+  const filteredUnknown=recon.unassigned.filter(x=>plants.includes(plant(x))&&inDepts(String(x.department||'')));
+  // Orders whose vendor cannot be worked out from scans or supply periods need the admin tick box.
+  const assigned=includeVerified?filteredUnknown:[];
   const added=assigned.map(o=>provisionalRow(o,rate));
   const stillUnassigned=filteredUnknown.filter(o=>!assigned.includes(o));
-  if(added.length)warnings.push(`${added.length} untagged historical orders allocated by trial-date inference: PROVISIONAL, NOT independently verified supplier ownership.`);
   if(!orders.length&&!claims.length){
    throw new Error('Queries succeeded but returned NO order or scan documents for the selected period. Please confirm date filter, project and Firestore collection contents. The previous quota error may mean data is temporarily inaccessible.');
   }
@@ -555,7 +635,11 @@ async function generate(){
   }
   const finalRows=[...rows,...added].sort((a,b)=>a.serviceDate.localeCompare(b.serviceDate)||a.plant.localeCompare(b.plant));
   render(finalRows,{...recon,unassigned:stillUnassigned,exceptions:{...recon.exceptions,unassigned:stillUnassigned.length}},
-   {from,to,dept,plants,rate},warnings,{fullCoverage:!usingCache&&session.isAdmin,assumedCount:added.length,diag});
+   {from,to,depts,plants,rate},warnings,{fullCoverage:!usingCache&&session.isAdmin,assumedCount:added.length,inferredCount:rows.filter(r=>r.inferred).length,diag});
+  if(!finalRows.length&&session.isAdmin){
+   const others=[...new Set(orders.map(assignedVendor).filter(v=>v&&!vendorEqual(v,session.vendor)))];
+   if(others.length)errorNotice(`No orders for ${session.vendor} in this period`,`The canteen vendor on these dates was ${others.join(' and ')}. Choose that vendor to see the orders.`);
+  }
   $('sourceDiagnosticsText').textContent += ' | Queries: '+diag.fetchMode;
   if(usingCache){
    errorNotice('CACHED DATA — NOT LIVE', 'Some queries failed on the server; the report uses a previously cached browser snapshot. Figures may be stale or incomplete and are NOT approved for payment.');
@@ -583,7 +667,7 @@ function downloadOrders(){if(!lastFilters)return;csvDownload(['Service Date','Pl
 document.addEventListener('DOMContentLoaded',()=>{
  getPreset('previous');$('firstHalf').addEventListener('click',()=>getPreset('first'));$('secondHalf').addEventListener('click',()=>getPreset('second'));$('previousHalf').addEventListener('click',()=>getPreset('previous'));
  $('generateBtn').addEventListener('click',generate);$('printBtn').addEventListener('click',()=>window.print());$('downloadSummary').addEventListener('click',downloadSummary);$('downloadOrders').addEventListener('click',downloadOrders);
- ['startDate','endDate','departmentFilter','unitRate'].forEach(id=>$(id).addEventListener('change',hideReport));
+ ['startDate','endDate','unitRate'].forEach(id=>$(id).addEventListener('change',hideReport));
  $('plantPickerBtn').addEventListener('click',()=>{
    const menu=$('plantPickerMenu'),show=menu.hidden;
    menu.hidden=!show;
@@ -591,11 +675,19 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  document.querySelectorAll('input[name="plantChoice"]').forEach(el=>el.addEventListener('change',updatePlantSelection));
   $('plantAllBtn').addEventListener('click',()=>setPlantSelection(PLANTS));
- document.addEventListener('click',event=>{if(!$('plantPicker').contains(event.target))closePlantPicker();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape')closePlantPicker();});
- updatePlantSelection();
+ $('deptChoices').innerHTML=DEPARTMENTS.map(d=>`<label class="plant-choice"><input type="checkbox" name="deptChoice" value="${safe(d)}" checked><span>${safe(d)}</span></label>`).join('');
+ $('deptPickerBtn').addEventListener('click',()=>{
+   const menu=$('deptPickerMenu'),show=menu.hidden;
+   menu.hidden=!show;
+   $('deptPickerBtn').setAttribute('aria-expanded',String(show));
+ });
+ $('deptChoices').addEventListener('change',updateDeptSelection);
+ $('deptAllBtn').addEventListener('click',()=>setAllDepts(true));$('deptClearBtn').addEventListener('click',()=>setAllDepts(false));
+ document.addEventListener('click',event=>{if(!$('plantPicker').contains(event.target))closePlantPicker();if(!$('deptPicker').contains(event.target))closeDeptPicker();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'){closePlantPicker();closeDeptPicker();}});
+ updatePlantSelection();updateDeptSelection();
  $('verifiedUnassigned').addEventListener('change',hideReport);$('adminScannerEmail').addEventListener('change',hideReport);
- $('adminVendor').addEventListener('change',()=>{if(!session||!session.isAdmin)return;session.vendor=$('adminVendor').value;$('adminScannerEmail').value=session.vendor==='Al Arbai'?'alarbai@gmail.com':'';$('generateBtn').disabled=!session.vendor;$('verifiedUnassigned').checked=false;hideReport();});
+ $('adminVendor').addEventListener('change',()=>{if(!session||!session.isAdmin)return;session.vendor=$('adminVendor').value;$('adminScannerEmail').value=scannerEmailFor(session.vendor);$('generateBtn').disabled=!session.vendor;$('verifiedUnassigned').checked=false;hideReport();});
 });
 </script>
 </body>
