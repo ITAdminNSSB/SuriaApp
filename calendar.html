@@ -900,11 +900,6 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                         <select id="fLocation" aria-describedby="err-fLocation"></select>
                         <p class="field-error" id="err-fLocation"></p>
                     </div>
-                    <div class="field" id="subLocationWrap" hidden>
-                        <label for="fSubLocation">Stock Take sublocation <span class="req">*</span><span class="sr-only"> (required)</span></label>
-                        <select id="fSubLocation" aria-describedby="err-fSubLocation"></select>
-                        <p class="field-error" id="err-fSubLocation"></p>
-                    </div>
                     <div class="field" id="externalWrap" hidden>
                         <label for="fExternal">External venue / address <span class="req">*</span><span class="sr-only"> (required)</span></label>
                         <input type="text" id="fExternal" maxlength="200" placeholder="e.g. Perodua Sungai Choh, Rawang" aria-describedby="err-fExternal">
@@ -971,9 +966,9 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                             <p class="field-hint" id="refreshHint">Lets the admin team know which meetings and trainings need refreshments.</p>
                             <p class="field-error" id="err-refreshment"></p>
                         </fieldset>
-                        <!-- Trainings keep their existing Food & Beverages choice, now asked only when refreshment is needed -->
+                        <!-- Meetings and trainings: what to prepare, asked only when refreshment is needed -->
                         <div class="field" id="foodWrap" hidden>
-                            <label for="fFood">Food &amp; Beverages</label>
+                            <label for="fFood">Refreshment type</label>
                             <select id="fFood"></select>
                         </div>
                     </div>
@@ -1162,7 +1157,7 @@ const PRIORITIES = [
 ];
 const EQUIPMENT = ['Projector', 'Laptop', 'Microphone / PA System', 'TV Screen', 'Presentation Dongle', 'Others', 'None'];
 const FOOD_OPTIONS = ['No', 'Yes – Beverage Only (Plain Water)', 'Yes – Light Refreshment (Plain Water, Coffee and Pastries)'];
-// Training "Food & Beverages" choices once "Refreshment Needed?" is Yes (No is stored as foodBeverage 'No', as before).
+// Refreshment type for meetings and trainings once "Refreshment Needed?" is Yes (No is stored as foodBeverage 'No', as before).
 const REFRESHMENT_TYPES = FOOD_OPTIONS.filter(o => o !== 'No');
 const ONLINE_PLATFORMS = ['Microsoft Teams', 'Google Meet', 'Zoom', 'Other'];
 
@@ -1179,10 +1174,10 @@ const OTHER_LOCATIONS = [
     { id: 'SGT', name: 'SGT' },
     { id: 'External', name: 'External' },
     { id: 'Online', name: 'Online Platform' },
-    { id: 'StockTake', name: 'Stock Take' }
+    { id: 'SuriaPekanSubang', name: 'Suria Pekan Subang' },
+    { id: 'SuriaSubangKristal', name: 'Suria Subang Kristal' }
 ];
-// Stock Take needs one of these sublocations (saved in `subLocation`).
-const STOCK_TAKE_SITES = ['Pekan Subang', 'Subang Kristal'];
+const otherLocationById = (id) => OTHER_LOCATIONS.find(o => o.id === id) || null;
 const DAY_START = '08:00', DAY_END = '18:00', SLOT_STEP = 30;
 // Indexed by Date.getDay() (0 = Sunday). The calendar itself is laid out Monday first: see WEEK_ORDER.
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -1739,7 +1734,6 @@ function locationText(it) {
     if (it.locationType === 'room') return (roomById(it.roomId) || {}).name || it.where || 'Meeting room';
     if (it.locationType === 'Online') return `Online${it.onlinePlatform ? ' · ' + it.onlinePlatform : ''}`;
     if (it.locationType === 'External') return it.externalVenue || it.where || 'External';
-    if (it.locationType === 'StockTake') return `Stock Take${it.subLocation ? ' · ' + it.subLocation : ''}`;
     return it.where || '';
 }
 const catVars = (it) => { const c = categoryOf(it.eventCategory); return `--c:${c.color};--cs:${c.soft}`; };
@@ -1771,6 +1765,7 @@ const viewList = (list) => (list || []).map(viewItem).filter(Boolean);
 // Title to show in room / clash messages: a private BD title only where BD details may be seen (`reveal`).
 const shownName = (it, reveal) => isPrivateBd(it) && !reveal ? `${(roomById(itemRoomId(it)) || {}).name || 'Room'} – Occupied` : it.name;
 // Refreshment: true / false, or null when not recorded. Older trainings only have `foodBeverage`.
+// Shown as the refreshment type when one was chosen (meetings and trainings), else "Yes" / "No".
 function refreshmentOf(it) {
     if (typeof it.refreshmentNeeded === 'boolean') return it.refreshmentNeeded;
     if (it.col === COL_TRAININGS && it.foodBeverage) return it.foodBeverage !== 'No';
@@ -2662,7 +2657,6 @@ function initFormOptions() {
     fillOptions(F('fSession'), SESSIONS, 'Select a session');
     fillOptions(F('fPriority'), PRIORITIES.map(p => ({ value: p.id, label: p.id })), 'Select priority');
     fillOptions(F('fFood'), REFRESHMENT_TYPES);
-    fillOptions(F('fSubLocation'), STOCK_TAKE_SITES, 'Select a sublocation');
     F('equipList').innerHTML = EQUIPMENT.map((x, i) => `<label class="check"><input type="checkbox" name="equip" value="${esc(x)}" id="equip${i}"> ${esc(x)}</label>`).join('');
 }
 
@@ -2689,8 +2683,8 @@ function setRadio(name, value) { $$(`input[name="${name}"]`).forEach(r => { r.ch
 function applyRefreshment() {
     const show = refreshmentApplies();
     F('refreshWrap').hidden = !show;
-    // Trainings keep their Food & Beverages detail, asked once refreshment is needed.
-    F('foodWrap').hidden = !(show && currentType() === 'training' && readRefreshment() === 'yes');
+    // Meetings and trainings: the refreshment type is asked once refreshment is needed.
+    F('foodWrap').hidden = !(show && readRefreshment() === 'yes');
 }
 // Trainer name: required for a new training; when editing, required only if the training already had one.
 const trainerRequired = () => form.mode === 'create' || !!(form.item && form.item.trainerName);
@@ -2711,7 +2705,6 @@ function renderTrainSubs(cat, selected = '') {
 
 function applyLocation() {
     const v = F('fLocation').value;
-    F('subLocationWrap').hidden = v !== 'StockTake';
     F('externalWrap').hidden = v !== 'External';
     F('onlineWrap').hidden = v !== 'Online';
     scheduleChecks();
@@ -2782,11 +2775,13 @@ function openForm(prefill = {}, item = null) {
         // Location: new fields, else map older free-text `where`.
         const roomId = itemRoomId(item);
         if (roomId) F('fLocation').value = roomId;
-        else if (['Online', 'SGT', 'External', 'StockTake'].includes(item.locationType)) F('fLocation').value = item.locationType;
+        else if (otherLocationById(item.locationType)) F('fLocation').value = item.locationType;
+        // Saved with the earlier "Stock Take" + sublocation option: open it as the matching Suria site.
+        else if (item.locationType === 'StockTake') F('fLocation').value = { 'Pekan Subang': 'SuriaPekanSubang', 'Subang Kristal': 'SuriaSubangKristal' }[item.subLocation] || '';
         else if ((item.where || '').trim().toUpperCase() === 'SGT') F('fLocation').value = 'SGT';
         else if (item.where) F('fLocation').value = 'External';
         F('fExternal').value = item.externalVenue || (!item.locationType && item.where && !roomId ? item.where : '');
-        F('fSubLocation').value = STOCK_TAKE_SITES.includes(item.subLocation) ? item.subLocation : '';
+        F('fFood').value = REFRESHMENT_TYPES.includes(item.foodBeverage) ? item.foodBeverage : REFRESHMENT_TYPES[0];
         F('fPlatform').value = item.onlinePlatform || '';
         F('fLink').value = item.meetingLink || '';
         F('fNotes').value = item.notes || '';
@@ -2803,7 +2798,6 @@ function openForm(prefill = {}, item = null) {
             const eq = Array.isArray(item.equipment) ? item.equipment : [];
             $$('input[name="equip"]').forEach(b => { b.checked = eq.includes(b.value); });
             F('fEquipOther').value = item.equipmentOther || '';
-            F('fFood').value = REFRESHMENT_TYPES.includes(item.foodBeverage) ? item.foodBeverage : REFRESHMENT_TYPES[0];
             F('fTrainer').value = item.trainerName || '';
         }
     } else {
@@ -3114,7 +3108,8 @@ const whichCal = (it) => isBdItem(it) ? 'BD & Project Activity' : 'Suria Event';
 const clashLine = (it, extra = '') => `<b>${esc(it.name)}</b> · ${esc(timeRange(it))}${it.organiser ? ' · ' + esc(it.organiser) : ''} <span class="muted">(${esc(whichCal(it))}${locationText(it) ? ' · ' + esc(locationText(it)) : ''})</span>${extra}`;
 
 function renderLocationInfo(box, loc) {
-    const what = { SGT: 'SGT is', External: 'External venues are', Online: 'Online meetings are', StockTake: 'Stock Take is' }[loc];
+    const other = otherLocationById(loc);
+    const what = other && ({ External: 'External venues are', Online: 'Online meetings are' }[loc] || `${other.name} is`);
     if (what) {
         box.className = 'avail info';
         box.innerHTML = `<div class="avail-head"><i class="fas fa-info-circle" aria-hidden="true"></i> ${what} not a Suria meeting room, so no room booking is needed.</div>`;
@@ -3252,7 +3247,6 @@ function readForm() {
         eventStatus: F('fStatus').value,
         important: F('fImportant').checked,
         location: F('fLocation').value,
-        subLocation: F('fSubLocation').value,
         external: F('fExternal').value.trim(),
         platform: F('fPlatform').value,
         link: F('fLink').value.trim(),
@@ -3294,7 +3288,6 @@ function validate(v) {
     need(v.end, 'fEnd', 'Choose an end time.');
     if (v.start && v.end && toMinutes(v.end) <= toMinutes(v.start)) errors.push([F('fEnd'), 'End time must be after the start time.']);
     need(v.location, 'fLocation', 'Choose a location.');
-    if (v.location === 'StockTake') need(STOCK_TAKE_SITES.includes(v.subLocation), 'fSubLocation', 'Choose the Stock Take sublocation.');
     if (v.location === 'External') need(v.external, 'fExternal', 'Enter the external venue or address.');
     if (v.location === 'Online') {
         need(v.platform, 'fPlatform', 'Choose the online platform.');
@@ -3308,8 +3301,9 @@ function buildPayload(v) {
     const isTraining = v.type === 'training';
     const room = roomById(v.location);
     const locationType = room ? 'room' : v.location;
+    // SGT, Suria Pekan Subang, Suria Subang Kristal: saved under their own name.
     const where = room ? room.name : v.location === 'External' ? v.external : v.location === 'Online' ? `Online – ${v.platform}`
-        : v.location === 'StockTake' ? `Stock Take – ${v.subLocation}` : 'SGT';
+        : (otherLocationById(v.location) || { name: v.location }).name;
     const refreshment = refreshmentApplies() ? v.refreshment === 'yes' : null;
     const data = {
         name: v.title,
@@ -3328,13 +3322,13 @@ function buildPayload(v) {
         important: v.important,
         locationType,
         roomId: room ? room.id : '',
-        subLocation: v.location === 'StockTake' ? v.subLocation : '',   // Stock Take sublocation
         externalVenue: v.location === 'External' ? v.external : '',
         onlinePlatform: v.location === 'Online' ? v.platform : '',
         meetingLink: v.location === 'Online' ? v.link : '',
         where,                                            // Check-In and Records show `where`
         notes: v.notes,
         refreshmentNeeded: refreshment,                   // true / false for meetings & trainings, null otherwise
+        foodBeverage: refreshment === null ? '' : refreshment ? v.food : 'No', // refreshment type (same values trainings always used)
         calendar: form.calendar                           // 'general' (Suria Event) | 'bd' (BD & Project Activity)
     };
     // BD only: show the details on Suria Event too? (Room occupancy is always visible and always checked.)
@@ -3350,7 +3344,6 @@ function buildPayload(v) {
             priority: v.priority,
             equipment: v.equipment,
             equipmentOther: v.equipment.includes('Others') ? v.equipOther : '',
-            foodBeverage: refreshment ? v.food : 'No',   // same field and values as before
             trainerName: v.trainer
         });
     } else data.category = v.category;
