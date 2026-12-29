@@ -83,6 +83,7 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                         <option value="QMS">QMS</option>
                         <option value="QAQC">QAQC</option>
                         <option value="PE/LPS">PE/LPS</option>
+                        <option value="DIGITALISATION">DIGITALISATION</option>
                         <option value="MAINTENANCE">MAINTENANCE</option>
                         <option value="PROD">PROD</option>
                         <option value="PPCL">PPCL</option>
@@ -208,7 +209,7 @@ body {font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 
         // STRICT SURIA DEPARTMENT CONFIGURATIONS[cite: 5]
         const stampingDepartments = []; // Empty if Suria has no stamping, keeps button from breaking
-        const mainCanteenDepartments = ['HRA', 'FNA', 'MDO', 'BD&Project', 'SALES', 'PVD', 'SPECIAL PROJECT', 'QMS', 'QAQC', 'PE/LPS', 'MAINTENANCE', 'PROD', 'PPCL', 'SYNERGY', 'SGTSB'];
+        const mainCanteenDepartments = ['HRA', 'FNA', 'MDO', 'BD&Project', 'SALES', 'PVD', 'SPECIAL PROJECT', 'QMS', 'QAQC', 'PE/LPS', 'DIGITALISATION', 'MAINTENANCE', 'PROD', 'PPCL', 'SYNERGY', 'SGTSB'];
         const totalsdepart = [...mainCanteenDepartments];
 
         // Increments on every fetch so a slow, older request can't overwrite newer results.

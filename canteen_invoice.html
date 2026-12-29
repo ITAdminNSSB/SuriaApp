@@ -161,7 +161,7 @@ function setPlantSelection(plants){
  document.querySelectorAll('input[name="plantChoice"]').forEach(el=>{el.checked=wanted.has(el.value)});
  updatePlantSelection();
 }
-const DEPARTMENTS=['HRA','FNA','MDO','BD&Project','SALES','PVD','SPECIAL PROJECT','QMS','QAQC','PE/LPS','MAINTENANCE','PROD','PPCL','SYNERGY','SGTSB','PPIC-STAMPING','PROD-STAMPING','PROD-STAMPING-DIEMTCE','QC-STAMPING'];
+const DEPARTMENTS=['HRA','FNA','MDO','BD&Project','SALES','PVD','SPECIAL PROJECT','QMS','QAQC','PE/LPS','DIGITALISATION','MAINTENANCE','PROD','PPCL','SYNERGY','SGTSB','PPIC-STAMPING','PROD-STAMPING','PROD-STAMPING-DIEMTCE','QC-STAMPING'];
 function selectedDepts(){
  const checked=new Set([...document.querySelectorAll('input[name="deptChoice"]:checked')].map(el=>el.value));
  return DEPARTMENTS.filter(d=>checked.has(d));

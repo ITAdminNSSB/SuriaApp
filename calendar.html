@@ -1141,7 +1141,7 @@ const OCCUPIED_CAT = { id: 'Occupied', label: 'Room occupied', color: '#475569',
 const categoryOf = (id) => CATEGORIES.find(c => c.id === id) || (id === OCCUPIED_CAT.id ? OCCUPIED_CAT : CATEGORIES[CATEGORIES.length - 1]);
 
 // Same department list as training_record.html, so its filters keep matching.
-const DEPARTMENTS = ['HRA', 'FNA', 'MDO', 'BD&Project', 'SALES', 'PVD', 'SPECIAL PROJECT', 'QMS', 'QAQC', 'PE/LPS', 'MAINTENANCE', 'PROD', 'PPCL', 'SYNERGY', 'SGTSB'];
+const DEPARTMENTS = ['HRA', 'FNA', 'MDO', 'BD&Project', 'SALES', 'PVD', 'SPECIAL PROJECT', 'QMS', 'QAQC', 'PE/LPS', 'DIGITALISATION', 'MAINTENANCE', 'PROD', 'PPCL', 'SYNERGY', 'SGTSB'];
 
 // Existing training category + subtype, saved in `category` exactly as before, e.g. "Internal (OJT)".
 const TRAINING_CATEGORIES = {
