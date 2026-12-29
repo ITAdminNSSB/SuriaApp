@@ -3,44 +3,170 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign_up</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#D91A1A">
+    <title>Sign Up</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-* {margin: 0;padding: 0;box-sizing: border-box;}
-body {font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;background: linear-gradient(115deg, black, #334155);min-height: 100vh;display: flex;align-items: center;justify-content: center;padding: 20px;}
-.container {width: 100%;max-width: 500px;background: rgba(255, 255, 255, 0.1);backdrop-filter: blur(10px);border-radius: 20px;border: 1px solid rgba(255, 255, 255, 0.2);box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);padding: 40px;margin-bottom: 80px;}
-.form-container {text-align: center;}
-.logo {margin-bottom: 30px;padding: 20px;background: rgba(255, 255, 255, 0.95);border-radius: 15px;display: inline-block;box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);}
-.logo img {display: block;width: 100%;height: auto;max-width: 300px;}
-h2 {color: #ffffff;font-family: 'Cambria', serif;font-size: 32px;font-weight: 300;margin-bottom: 8px;text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);}
-h3 {color: #cccccc;font-family: 'Cambria', serif;font-size: 16px;font-weight: 300;margin-bottom: 30px;}
-form {max-width: 100%;margin: 0;padding: 0;}
-.input-group {margin-bottom: 20px;text-align: left;}
-form label {display: block;margin-bottom: 8px;font-weight: 500;color: #ffffff;font-size: 14px;}
-form input, form select {width: 100%;padding: 14px 18px;background: rgba(255, 255, 255, 0.1);border: 1px solid rgba(255, 255, 255, 0.3);border-radius: 12px;color: #ffffff;font-size: 16px;outline: none;transition: all 0.3s ease;}
-form input::placeholder {color: rgba(255, 255, 255, 0.7);}
-form input:focus, form select:focus {border-color: rgba(255, 255, 255, 0.6);background: rgba(255, 255, 255, 0.15);box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);}
-form select {cursor: pointer;}
-form select option {background: #333333;color: #ffffff;padding: 10px;}
-form button {width: 100%;padding: 16px;background: linear-gradient(135deg, #000000 0%, #333333 50%, #555555 100%);color: #ffffff;border: none;border-radius: 12px;font-size: 18px;font-weight: 600;cursor: pointer;transition: all 0.3s ease;text-transform: uppercase;letter-spacing: 1px;box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);margin-top: 10px;}
-form button:hover {transform: translateY(-2px);box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);background: linear-gradient(135deg, #1a1a1a 0%, #404040 50%, #666666 100%);}
-form p {text-align: center;margin-top: 25px;padding-top: 20px;border-top: 1px solid rgba(255, 255, 255, 0.2);color: #cccccc;font-size: 14px;}
-form p a {color: #ffffff;text-decoration: none;font-weight: 500;transition: color 0.3s ease;}
-form p a:hover {color: #cccccc;}
-.footer {position: fixed;bottom: 0;left: 0;width: 100%;background: linear-gradient(135deg, #000000 0%, #333333 100%);color: #cccccc;text-align: center;padding: 15px;z-index: 1000;border-top: 1px solid rgba(255, 255, 255, 0.1);}
-.footer h4 {font-size: 14px;font-weight: 300;margin: 0;}
-@media (max-width: 768px) {.container {padding: 30px 20px;margin: 10px;}
-h2 {font-size: 28px;}
-.logo {padding: 15px;}
-form input, form select {padding: 12px 16px;font-size: 15px;}
-form button {padding: 14px;font-size: 16px;}}
-form button.loading {opacity: 0.7;pointer-events: none;}
-form input:focus, form select:focus, form button:focus {outline: 2px solid rgba(255, 255, 255, 0.3);outline-offset: 2px;}
-form select::-webkit-scrollbar {width: 8px;}
-form select::-webkit-scrollbar-track {background: #333333;}
-form select::-webkit-scrollbar-thumb {background: #666666;border-radius: 4px;}
-form select::-webkit-scrollbar-thumb:hover {background: #888888;}
-    </style>
+        /* ENTERPRISE DESIGN SYSTEM - RED, WHITE & BLACK WITH DECORATIVE CORAK WALLPAPER */
+        :root {
+            --app-red: #D91A1A;
+            --app-red-2: #B41C1C;
+            --app-red-dark: #8F1D1E;
+            --app-red-deep: #6B1F20;
+            --app-maroon: #462022;
+            --app-black: #212224;
+            --app-bg: #f4f4f5;
+            --app-card: #ffffff;
+            --app-text: #212224;
+            --app-muted: #71717a;
+            --app-line: #e4e4e7;
+            --app-radius: 24px;
+            --app-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
 
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Inter", "Helvetica", sans-serif; }
+        
+        body {
+            background-color: var(--app-black);
+            color: var(--app-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 20px 80px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Decorative Background Artwork / "Corak" Wallpaper */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 12% 12%, rgba(255, 255, 255, 0.14) 0%, transparent 38%),
+                radial-gradient(circle at 90% 88%, rgba(0, 0, 0, 0.45) 0%, transparent 50%),
+                linear-gradient(135deg, #D91A1A 0%, #B41C1C 20%, #8F1D1E 40%, #6B1F20 60%, #462022 80%, #212224 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Decorative Abstract Wave / Geometric Lines Motif */
+        body::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 220px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.07' d='M0,160L48,170.7C96,181,192,203,288,192C384,181,480,139,576,133.3C672,128,768,160,864,181.3C960,203,1056,213,1152,197.3C1248,181,1344,139,1392,117.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+            background-repeat: no-repeat;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            margin-bottom: 24px;
+            padding: 14px 24px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            display: inline-block;
+        }
+        .logo img { display: block; width: 100%; height: auto; max-width: 220px; object-fit: contain; }
+
+        .main-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(15px);
+            border-radius: var(--app-radius);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: var(--app-shadow);
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        h2 { color: var(--app-black); font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+        h3 { color: var(--app-muted); font-size: 14px; font-weight: 500; margin-bottom: 30px; }        
+        
+        .input-group { margin-bottom: 18px; text-align: left; }        
+        .input-group input, .input-group select {
+            width: 100%; padding: 14px 18px;
+            background: var(--app-bg);
+            border: 1px solid var(--app-line);
+            border-radius: 14px;
+            color: var(--app-text); font-size: 15px; font-weight: 500;
+            outline: none; transition: all 0.3s ease;
+        }        
+        .input-group input::placeholder { color: var(--app-muted); }        
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--app-red);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(217, 26, 26, 0.15);
+        }        
+
+
+        .login-button {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, var(--app-red), var(--app-red-dark));
+            color: #ffffff; border: none; border-radius: 14px;
+            font-size: 15px; font-weight: 700; cursor: pointer;
+            transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px;
+            box-shadow: 0 8px 20px rgba(217, 26, 26, 0.3); margin-bottom: 24px;
+        }        
+        .login-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(217, 26, 26, 0.4);
+            background: linear-gradient(135deg, var(--app-red-dark), var(--app-red));
+        }
+
+        .signup { padding-top: 20px; border-top: 1px solid var(--app-line); }
+        .signup h5 { color: var(--app-muted); font-size: 13px; margin-bottom: 8px; font-weight: 500; }
+        .signup a { color: var(--app-red-2); text-decoration: none; font-weight: 700; transition: color 0.2s ease; }
+        .signup a:hover { color: var(--app-black); }
+
+        .footer {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(33, 34, 36, 0.96); backdrop-filter: blur(10px);
+            color: #d4d4d8; text-align: center; padding: 14px;
+            z-index: 1000; border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .footer p { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+
+        @media (max-width: 480px) {
+            .wrapper { padding: 0 10px; }
+            .main-container { padding: 30px 20px; }
+            h2 { font-size: 24px; }
+        }
+        .login-button.loading { opacity: 0.7; pointer-events: none; }
+
+        /* Department dropdown: same look as the inputs, with a small arrow */
+        .input-group select {
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+            padding-right: 44px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 16px center; background-size: 16px;
+        }
+        .input-group select:invalid { color: var(--app-muted); }
+        .input-group select option { color: var(--app-text); background: #ffffff; }
+    </style>
     <script type="module">
         // Import the functions you need from the SDKs you need
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
@@ -62,9 +188,19 @@ form select::-webkit-scrollbar-thumb:hover {background: #888888;}
         const auth = getAuth();
         const firestore = getFirestore(app);
 
+        // Same button behaviour as the login page: blocks double submission while the account is created
+        const signupButton = document.getElementById('signup');
+        function setSignupLoading(isLoading) {
+            signupButton.disabled = isLoading;
+            signupButton.classList.toggle('loading', isLoading);
+            signupButton.textContent = isLoading ? 'SIGNING UP...' : 'SIGN UP';
+        }
+
         // Add event listener to the form submission
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();  // Prevent form from refreshing the page
+            if (signupButton.disabled) return;
+            setSignupLoading(true);
 
             var name = document.getElementById('name').value;
             var lastName = document.getElementById('lastName').value;
@@ -98,32 +234,32 @@ form select::-webkit-scrollbar-thumb:hover {background: #888888;}
             } catch (error) {
                 const errorMessage = error.message;
                 alert(errorMessage); // Show error message to user
+                setSignupLoading(false);
             }
         });
     </script>
 </head>
 <body>
-    <div class="container">
-        <div class="form-container">
-        
-            <h2>SIGN UP&nbsp;</h2>
-            <h3 style="font-size:20px;">Create your account to Log in</h3>
+    <div class="wrapper">
+        <div class="logo">
+            <img src="pictures/new_logo.png" alt="Company Logo">
+        </div>
+        <div class="main-container">
+            <h2>Create Account</h2>
+            <h3>Sign up to get started</h3>
+
             <form id="registerForm">
                 <div class="input-group">
-                    <label for="name">First Name :</label>
-                    <input type="text" id="name" name="name" required>
+                    <input type="text" id="name" name="name" placeholder="First Name" aria-label="First Name" required>
                 </div>
                 <div class="input-group">
-                    <label for="lastName">Last Name :</label>
-                    <input type="text" id="lastName" name="lastName" required>
+                    <input type="text" id="lastName" name="lastName" placeholder="Last Name" aria-label="Last Name" required>
                 </div>
                 <div class="input-group">
-                    <label for="employeeId">Employee ID</label>
-                    <input type="text" id="employeeId" name="employeeId" required>
+                    <input type="text" id="employeeId" name="employeeId" placeholder="Employee ID" aria-label="Employee ID" required>
                 </div>
                 <div class="input-group">
-                    <label for="department">Department</label>
-                    <select id="department" name="department" required>
+                    <select id="department" name="department" aria-label="Department" required>
                         <option value="">Select Department</option>
                         <option value="HRA">HRA</option>
                         <option value="FNA">FNA</option>
@@ -135,6 +271,7 @@ form select::-webkit-scrollbar-thumb:hover {background: #888888;}
                         <option value="QMS">QMS</option>
                         <option value="QAQC">QAQC</option>
                         <option value="PE/LPS">PE/LPS</option>
+                        <option value="DIGITALISATION">DIGITALISATION</option>
                         <option value="MAINTENANCE">MAINTENANCE</option>
                         <option value="PROD">PROD</option>
                         <option value="PPCL">PPCL</option>
@@ -143,27 +280,25 @@ form select::-webkit-scrollbar-thumb:hover {background: #888888;}
                     </select>
                 </div>
                 <div class="input-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required>
+                    <input type="email" id="email" name="email" placeholder="Email Address" aria-label="Email Address" required>
                 </div>
                 <div class="input-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="text" id="phone" name="phone" required>
+                    <input type="text" id="phone" name="phone" placeholder="Phone Number" aria-label="Phone Number" required>
                 </div>
                 <div class="input-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required>
+                    <input type="password" id="password" name="password" placeholder="Password" aria-label="Password" required>
                 </div>
-                <div class="input-group">
-                    <button type="submit">Sign Up</button>
+                <button type="submit" id="signup" class="login-button">SIGN UP</button>
+                <div class="signup">
+                    <h5>Already have an account?</h5>
+                    <a href="login_pg.html">Log In</a>
                 </div>
-                <p>Already have an account? <a href="login_pg.html">Log In</a></p>
-            </form> 
+            </form>
         </div>
     </div>
 
     <div class="footer">
-        <h4>Namicoh Suria SDN BHD © 2024 NSSB</h4>
+        <p>&copy; NAMICOH SURIA SDN BHD</p>
     </div>
 </body>
 </html>
