@@ -341,6 +341,39 @@ a.quick-btn { text-decoration: none; color: var(--text); }
 .quick-btn i { width: 30px; height: 30px; border-radius: 9px; background: var(--tint); color: var(--navy); display: flex; align-items: center; justify-content: center; }
 .quick-btn .badge-count { top: 8px; right: 8px; left: auto; }
 
+/* ===== Who should join (invitee picker) + Outlook ===== */
+.invite-search { position: relative; }
+.invite-search > i { position: absolute; left: 13px; top: 22px; transform: translateY(-50%); color: var(--muted); font-size: .85rem; pointer-events: none; }
+.field .invite-search input[type="text"] { padding-left: 36px; }
+.invite-suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; list-style: none; background: #fff; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--shadow-lg); max-height: 264px; overflow-y: auto; padding: 4px; }
+.invite-suggest li { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: .9rem; }
+.invite-suggest li small { color: var(--muted); font-weight: 500; font-size: .78rem; }
+.invite-suggest li[aria-selected="true"], .invite-suggest li:not(.is-note):hover { background: var(--tint); }
+.invite-suggest li.is-note { cursor: default; color: var(--muted); font-weight: 600; }
+.invite-suggest li.is-group { color: var(--navy); border-bottom: 1px solid var(--line); border-radius: 9px 9px 0 0; margin-bottom: 2px; }
+.invite-suggest li.is-group i { margin-right: 4px; }
+.invite-count { font-size: .82rem; font-weight: 700; color: var(--navy); }
+.invite-count:empty { display: none; }
+.invite-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.invite-list:empty { display: none; }
+.invite-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; gap: 6px 10px; align-items: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+.invite-who { display: flex; flex-direction: column; min-width: 0; font-size: .9rem; padding-top: 2px; }
+.invite-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.invite-who small { color: var(--muted); font-size: .76rem; }
+.invite-mail { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field .invite-mail input { width: 100%; min-height: 38px; padding: 6px 10px; border: 1.5px solid var(--line-2); border-radius: 9px; font-size: .88rem; background: #fff; }
+.field .invite-mail input:focus { outline: none; border-color: var(--navy); box-shadow: var(--focus); }
+.invite-note { font-size: .74rem; font-weight: 600; color: var(--muted); }
+.invite-note.warn { color: var(--warn); }
+.invite-remove { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line-2); background: #fff; color: var(--muted); }
+.invite-remove:hover { background: var(--red-soft); color: #a3161a; }
+.outlook-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.outlook-bar .outlook-hint { flex-basis: 100%; font-size: .8rem; color: var(--muted); }
+.outlook-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 11px; background: var(--tint); color: var(--navy); font-size: .85rem; font-weight: 600; }
+.invite-names { list-style: none; display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-weight: 500; }
+.invite-names small { color: var(--muted); }
+.invite-more summary { cursor: pointer; font-weight: 700; color: var(--navy); margin-top: 4px; }
+
 /* ===== Dialogs ===== */
 dialog {
     border: none; border-radius: 18px; padding: 0; color: var(--text); background: #fff;
@@ -459,6 +492,8 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
     transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .cal-switch button[data-cal="bd"] { --tab: #0f766e; }
+.cal-switch button[data-cal="mdo"] { --tab: #92400e; }  /* MDO Event (top management only): deep amber */
+.cal-switch button[data-cal="md"] { --tab: #5b21b6; }   /* My Event (top management only): deep violet */
 .cal-switch button > .fas { color: #8a91aa; transition: color .2s ease; }
 .cal-switch button:hover { background: #e4e7ee; color: var(--text); }
 .cal-switch button:hover > .fas { color: #6b7391; }
@@ -472,6 +507,31 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
 }
 .cal-card { border-top: 4px solid #b42318; }    /* matches the Suria Event tab */
 .cal-card.is-bd { border-top-color: #0f766e; }  /* matches the BD & Project Activity tab */
+/* My Event identity: violet accents, same pattern as BD. */
+.is-md {
+    --navy: #5b21b6; --navy-2: #6d28d9; --navy-deep: #4c1d95; --tint: #f1ebfb; --tint-2: #e2d6f7;
+    --focus: 0 0 0 3px rgba(91, 33, 182, .32);
+}
+.cal-card.is-md { border-top-color: #5b21b6; }  /* matches the My Event tab */
+/* MDO Event identity: amber accents. */
+.is-mdo {
+    --navy: #92400e; --navy-2: #a14a10; --navy-deep: #78350f; --tint: #fbf1e6; --tint-2: #f5dfc6;
+    --focus: 0 0 0 3px rgba(146, 64, 14, .32);
+}
+.cal-card.is-mdo { border-top-color: #92400e; }
+.bd-banner.mdo-banner { background: #fbf1e6; color: #78350f; flex-wrap: nowrap; align-items: flex-start; }
+.bd-banner.mdo-banner i { color: #92400e; margin-top: 3px; }
+.bd-banner.mdo-banner span { flex: 1; min-width: 0; }
+#mdShareWrap .check small { display: block; font-weight: 500; font-size: .78rem; color: var(--muted); }
+.tag-mdo { background: #fbf1e6; color: #92400e; }
+.btn-amber { background: #92400e; color: #fff; }
+.btn-amber:hover { background: #78350f; }
+.bd-banner.md-banner { background: #f1ebfb; color: #4c1d95; flex-wrap: nowrap; align-items: flex-start; }
+.bd-banner.md-banner i { color: #5b21b6; margin-top: 3px; }
+.bd-banner.md-banner span { flex: 1; min-width: 0; }
+.tag-md { background: #f1ebfb; color: #5b21b6; }
+.btn-violet { background: #5b21b6; color: #fff; }
+.btn-violet:hover { background: #4c1d95; }
 .bd-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: #e6f4f1; color: #115e59; font-size: .86rem; font-weight: 600; margin-bottom: 14px; }
 .bd-banner i { color: #0f766e; }
 .tag-bd { background: #e6f4f1; color: #0f766e; }
@@ -563,6 +623,9 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
     .dlg-foot { position: sticky; bottom: 0; }
     .dlg-foot .btn { flex: 1; min-height: 46px; }
     #passwordDialog, #cancelDialog, #bdDialog { height: auto; max-height: 100dvh; margin: auto 0 0 0; border-radius: 18px 18px 0 0; }
+    .invite-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .invite-mail { grid-column: 1 / -1; grid-row: 2; }
+    .outlook-bar .btn { flex: 1; }
     .cal-switch { width: 100%; }
     .cal-switch button { flex: 1; justify-content: center; padding: 8px 8px; font-size: .84rem; white-space: normal; text-align: center; line-height: 1.2; }
 }
@@ -621,10 +684,20 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                 <div class="cal-switch" role="tablist" aria-label="Choose calendar">
                     <button type="button" role="tab" id="tabGeneral" data-cal="general" aria-selected="true" aria-controls="calView"><i class="fas fa-building" aria-hidden="true"></i> <span>Suria Event</span></button>
                     <button type="button" role="tab" id="tabBd" data-cal="bd" aria-selected="false" aria-controls="calView"><i class="fas fa-briefcase" aria-hidden="true"></i> <span>BD &amp; Project Activity</span> <i class="fas fa-lock bd-lock" id="bdLockIcon" aria-hidden="true"></i><span class="sr-only" id="bdLockText">(password required)</span></button>
+                    <button type="button" role="tab" id="tabMdo" data-cal="mdo" aria-selected="false" aria-controls="calView" hidden><i class="fas fa-user-tie" aria-hidden="true"></i> <span>MDO Event</span></button>
+                    <button type="button" role="tab" id="tabMd" data-cal="md" aria-selected="false" aria-controls="calView" hidden><i class="fas fa-user-lock" aria-hidden="true"></i> <span>My Event</span></button>
                 </div>
                 <div class="bd-banner" id="bdBanner" hidden>
                     <i class="fas fa-briefcase" aria-hidden="true"></i>
                     <span>BD &amp; Project Activity: your department's meetings and activities. For each activity you choose whether Suria Event shows it too. Meeting-room bookings are always checked against both calendars, and a private booking appears on Suria Event only as “Room – Occupied”.</span>
+                </div>
+                <div class="bd-banner mdo-banner" id="mdoBanner" hidden>
+                    <i class="fas fa-user-tie" aria-hidden="true"></i>
+                    <span>MDO Event: the shared calendar of top management. Everyone in top management sees these entries in full, plus My Event entries their owners chose to show here. Other staff see only “MDO · Room” when a meeting room is booked.</span>
+                </div>
+                <div class="bd-banner md-banner" id="mdBanner" hidden>
+                    <i class="fas fa-user-lock" aria-hidden="true"></i>
+                    <span>My Event: your own calendar, with your appointments and every meeting or training you are invited to or created. For each appointment you choose whether Suria Event and/or MDO Event show it too. When you book a meeting room, others see only “MDO · Room” unless you share it.</span>
                 </div>
                 <div class="cal-head">
                     <div>
@@ -717,6 +790,17 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
             <div class="dlg-body">
                 <div class="notice form-error" id="formError" role="alert" hidden></div>
                 <div class="bd-banner" id="formCalNote" hidden><i class="fas fa-briefcase" aria-hidden="true"></i><span>This will be saved to <b>BD &amp; Project Activity</b>.</span></div>
+                <div class="bd-banner md-banner" id="formMdNote" hidden><i class="fas fa-user-lock" aria-hidden="true"></i><span>This will be saved to <b>My Event</b>, your own calendar.</span></div>
+                <div class="bd-banner mdo-banner" id="formMdoNote" hidden><i class="fas fa-user-tie" aria-hidden="true"></i><span>This will be saved to <b>MDO Event</b>: everyone in top management can see it. Other staff see only “MDO · Room” if you book a meeting room.</span></div>
+                <!-- My Event only: also show it on Suria Event and/or MDO Event (default: neither) -->
+                <fieldset class="field" id="mdShareWrap" hidden>
+                    <legend>Also show this on</legend>
+                    <div class="check-grid">
+                        <label class="check"><input type="checkbox" id="fShareSuria" aria-describedby="mdShareHint"> <span>Suria Event<small>All staff see the details</small></span></label>
+                        <label class="check"><input type="checkbox" id="fShareMdo" aria-describedby="mdShareHint"> <span>MDO Event<small>Top management sees the details</small></span></label>
+                    </div>
+                    <p class="field-hint" id="mdShareHint">Leave both unticked to keep it private. If you book a meeting room, others still see that it is taken (“MDO · Room”), and room clashes are always checked.</p>
+                </fieldset>
                 <!-- BD & Project only: share the details with Suria Event or not (room occupancy is always shared) -->
                 <fieldset class="field" id="shareWrap" hidden style="margin:0 0 14px">
                     <legend class="field-label">Display on Suria Event Calendar? <span class="req">*</span><span class="sr-only"> (required)</span></legend>
@@ -764,6 +848,18 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                             <select id="fDepartment" aria-describedby="err-fDepartment"></select>
                             <p class="field-error" id="err-fDepartment"></p>
                         </div>
+                    </div>
+                    <!-- Who should join: picked from the employee list; each row's email is used for the Outlook invite -->
+                    <div class="field" id="inviteWrap">
+                        <label for="fInviteSearch">Who should join? <span class="opt">(optional)</span></label>
+                        <div class="invite-search">
+                            <i class="fas fa-user-plus" aria-hidden="true"></i>
+                            <input type="text" id="fInviteSearch" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="inviteSuggest" autocomplete="off" placeholder="Type a name, staff ID or department" aria-describedby="inviteHint">
+                            <ul class="invite-suggest" id="inviteSuggest" role="listbox" aria-label="Matching employees" hidden></ul>
+                        </div>
+                        <p class="field-hint" id="inviteHint">Type <b>HOD</b> to invite all HODs at once. Each person's Outlook invite goes to the email shown next to their name. You can correct it.</p>
+                        <p class="invite-count" id="inviteCount" aria-live="polite"></p>
+                        <ul class="invite-list" id="inviteList" aria-label="People invited"></ul>
                     </div>
                     <div class="field">
                         <label for="fDescription">Description <span class="opt">(optional)</span></label>
@@ -901,7 +997,7 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                         <p class="field-error" id="err-fLocation"></p>
                     </div>
                     <div class="field" id="externalWrap" hidden>
-                        <label for="fExternal">External venue / address <span class="req">*</span><span class="sr-only"> (required)</span></label>
+                        <label for="fExternal">Outside Suria venue / address <span class="req">*</span><span class="sr-only"> (required)</span></label>
                         <input type="text" id="fExternal" maxlength="200" placeholder="e.g. Perodua Sungai Choh, Rawang" aria-describedby="err-fExternal">
                         <p class="field-error" id="err-fExternal"></p>
                     </div>
@@ -960,8 +1056,8 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                         <fieldset class="field">
                             <legend class="field-label">Refreshment Needed? <span class="req">*</span><span class="sr-only"> (required)</span></legend>
                             <div class="seg">
+                                <label><input type="radio" name="refreshment" value="no" checked aria-describedby="refreshHint err-refreshment"> <span>No</span></label>
                                 <label><input type="radio" name="refreshment" value="yes" aria-describedby="refreshHint err-refreshment"> <span>Yes</span></label>
-                                <label><input type="radio" name="refreshment" value="no" aria-describedby="refreshHint err-refreshment"> <span>No</span></label>
                             </div>
                             <p class="field-hint" id="refreshHint">Lets the admin team know which meetings and trainings need refreshments.</p>
                             <p class="field-error" id="err-refreshment"></p>
@@ -1000,6 +1096,7 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                     <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
                     <span id="cancelWarn">The item will be removed from the active calendar and its room will be freed.</span>
                 </div>
+                <p class="outlook-note" id="cancelOutlookNote" hidden><i class="fas fa-envelope" aria-hidden="true"></i> <span>This meeting has invitees. If you sent them an Outlook invite, cancel it in Outlook too: the calendar cannot change Outlook for you.</span></p>
                 <fieldset class="field" id="cancelScopeWrap" hidden>
                     <legend class="field-label">This is a recurring event. Cancel:</legend>
                     <div class="scope-opts">
@@ -1050,6 +1147,7 @@ dialog::backdrop { background: rgba(8, 10, 60, .42); backdrop-filter: blur(3px);
                     <textarea id="ppReason" maxlength="500"></textarea>
                 </div>
                 <div class="avail" id="ppAvail" aria-live="polite"></div>
+                <p class="outlook-note" id="ppOutlookNote" hidden><i class="fas fa-envelope" aria-hidden="true"></i> <span>This meeting has invitees. If you sent them an Outlook invite, update the time in Outlook too (or send a new invite from the event details).</span></p>
             </div>
             <div class="dlg-foot">
                 <button type="button" class="btn btn-ghost" data-close>Back</button>
@@ -1172,7 +1270,7 @@ const PHYSICAL_ROOMS = [
 // Not physical rooms: they never block anything.
 const OTHER_LOCATIONS = [
     { id: 'SGT', name: 'SGT' },
-    { id: 'External', name: 'External' },
+    { id: 'External', name: 'Outside Suria' },   // saved id stays 'External'
     { id: 'Online', name: 'Online Platform' },
     { id: 'SuriaPekanSubang', name: 'Suria Pekan Subang' },
     { id: 'SuriaSubangKristal', name: 'Suria Subang Kristal' }
@@ -1194,6 +1292,22 @@ const BD_PASSWORD_HASH = '5d99042a1479fc4719af6d0e10389cbb43f779cd38ad949759f4aa
 const BD_HASH_SALT = 'suria-bd-calendar|';
 const BD_UNLOCK_KEY = 'suriaBdUnlock';
 const BD_UNLOCK_HOURS = 8;
+
+// MD Event: a personal calendar for top management, opened without a password. A person gets it when their profile's
+// employee ID (leading zeros ignored) AND their login email (Firebase Auth) match one entry here. Only salted
+// hashes are kept, so the page source does not list who they are or their emails.
+// To add or change a person: sha256('suria-md-calendar|' + employeeId without leading zeros + '|' + email in lower case),
+// e.g. employee ID 000123 gives a text starting 'suria-md-calendar|123|'. Paste the hex below (one line per person).
+const MD_HASH_SALT = 'suria-md-calendar|';
+const MD_ACCOUNT_HASHES = [
+    '55c71c777a870d372b5d47c7ded7e8ed2be7d5202d88a9c342343e41e21ea9a5',
+    'e553111560d8155e20de161a294e9b74cbcbbe65883f62fc8dc2e2a805d29050',
+    'c6971bad1a61d48058ef535092fafcecf706064169a30c9a1446a5d1b4b38f55',
+    '1b7d893c69a437b7d604d45729c2565d88490cd441bd3573171946d8706fc6ab'
+];
+// Top management has two calendars: "My Event" (calendar: 'md', personal) and "MDO Event" (calendar: 'mdo', shared
+// by all of them). A hidden entry booked in a meeting room appears to everyone else as "MDO · <Room>".
+const MD_OCC_LABEL = 'MDO';
 
 // Recurring events: each occurrence is its own document (Check-In, Records and room checks keep working unchanged).
 const MAX_OCCURRENCES = 104;
@@ -1708,6 +1822,16 @@ async function loadProfile(uid) {
         };
     } catch (e) { return { fullName: '', staffId: '', department: '' }; }
 }
+// Employee list for "Who should join?": read once per page visit, the first time the form opens.
+let directoryPromise = null;
+function loadDirectory() {
+    if (!directoryPromise) {
+        directoryPromise = getDocs(collection(db, 'users'))
+            .then(snap => { const docs = []; snap.forEach(s => docs.push({ id: s.id, data: s.data() })); return buildDirectory(docs); })
+            .catch(err => { console.warn('Employee list unavailable', err); directoryPromise = null; throw err; });
+    }
+    return directoryPromise;
+}
 // Notification feed: items created/changed/cancelled in the last 30 days (single-field range queries).
 async function loadRecentChanges(days = 30) {
     const since = Timestamp.fromDate(new Date(Date.now() - days * 86400000));
@@ -1733,14 +1857,46 @@ function groupByDate(items) {
 function locationText(it) {
     if (it.locationType === 'room') return (roomById(it.roomId) || {}).name || it.where || 'Meeting room';
     if (it.locationType === 'Online') return `Online${it.onlinePlatform ? ' · ' + it.onlinePlatform : ''}`;
-    if (it.locationType === 'External') return it.externalVenue || it.where || 'External';
+    if (it.locationType === 'External') return it.externalVenue || it.where || 'Outside Suria';
     return it.where || '';
 }
 const catVars = (it) => { const c = categoryOf(it.eventCategory); return `--c:${c.color};--cs:${c.soft}`; };
 // BD & Project Activity = items saved there, plus anything owned by the BD&Project department.
-const isBdItem = (it) => !!it && (it.calendar === 'bd' || it.department === BD_DEPT);
+// MD Event entries never count as BD, even when the MD's department is BD&Project.
+const isBdItem = (it) => !!it && it.calendar !== 'md' && it.calendar !== 'mdo' && (it.calendar === 'bd' || it.department === BD_DEPT);
 // Saved on BD & Project Activity with "Display on Suria Event Calendar?" = No. A missing field (older items) = shared.
 const isPrivateBd = (it) => !!it && it.calendar === 'bd' && it.shareToSuria === false;
+// My Event (personal): private to its owner and the people invited, unless the owner also shows it on Suria Event
+// and/or MDO Event (shareToSuria / shareToMdo; missing = not shown).
+const isMdItem = (it) => !!it && it.calendar === 'md';
+// MDO Event: shared by all top management.
+const isMdoItem = (it) => !!it && it.calendar === 'mdo';
+const isTopItem = (it) => isMdItem(it) || isMdoItem(it);
+const sharedToSuria = (it) => isMdItem(it) && it.shareToSuria === true;
+const sharedToMdo = (it) => isMdItem(it) && it.shareToMdo === true;
+const onMdoBoard = (it) => isMdoItem(it) || sharedToMdo(it);
+// Hidden on Suria Event (replaced there by its room occupancy, if any).
+const isPrivateItem = (it) => isPrivateBd(it) || (isTopItem(it) && !sharedToSuria(it));
+const myUid = () => (state.user && state.user.uid) || '';
+// Items that concern the signed-in person: they own it, created it or are invited to it.
+function involvesMe(it) {
+    const u = myUid();
+    return !!u && !!it && (it.ownerUid === u || it.createdBy === u || (Array.isArray(it.inviteeUids) && it.inviteeUids.includes(u)));
+}
+// May this item's title and details be shown here? `reveal` = working in BD & Project Activity (private BD only).
+// People invited to (or owning) a private item may always see it.
+function canReveal(it, reveal) {
+    if (isTopItem(it)) return involvesMe(it) || sharedToSuria(it) || (onMdoBoard(it) && !!state.isMd);
+    if (isPrivateBd(it)) return !!reveal || involvesMe(it);
+    return true;
+}
+const normStaffId = (v) => String(v ?? '').trim().toUpperCase().replace(/^0+(?=.)/, '');
+// Top management: employee ID + login email must match one MD_ACCOUNT_HASHES entry.
+async function isMdAccount(staffId, email) {
+    const id = normStaffId(staffId), mail = String(email || '').trim().toLowerCase();
+    if (!id || !mail) return false;
+    try { return MD_ACCOUNT_HASHES.includes(await sha256Hex(`${MD_HASH_SALT}${id}|${mail}`)); } catch (e) { return false; }
+}
 // The neutral stand-in Suria Event shows for a private BD booking: room + time only, never title or details.
 // No meeting room = no stand-in (the activity simply does not appear on Suria Event).
 function occupancyItem(it) {
@@ -1748,7 +1904,9 @@ function occupancyItem(it) {
     if (!room) return null;
     return {
         key: `occ|${it.key}`, realKey: it.key, isOccupancy: true, col: it.col, id: it.id,
-        name: `${room.name} – Occupied`, chipLabel: `Occupied · ${room.name}`, // short month chips keep "Occupied" visible
+        // Short month chips keep "Occupied" / "MDO" visible at the start.
+        name: isTopItem(it) ? `${MD_OCC_LABEL} · ${room.name}` : `${room.name} – Occupied`,
+        chipLabel: `${isTopItem(it) ? MD_OCC_LABEL : 'Occupied'} · ${room.name}`,
         recordType: 'occupancy', eventCategory: OCCUPIED_CAT.id,
         dateString: it.dateString, startTime: it.startTime, endTime: it.endTime,
         status: it.status, eventStatus: it.eventStatus, locationType: 'room', roomId: room.id, where: room.name,
@@ -1758,12 +1916,20 @@ function occupancyItem(it) {
 // What the calendar on screen shows for one item: the item itself, its occupancy stand-in, or nothing.
 function viewItem(it) {
     if (!it) return null;
+    // MD Event: everything that concerns me (my private entries, what I created or am invited to). Others' MD entries never.
+    if (state.calendar === 'md') return involvesMe(it) ? it : null;
+    // MDO Event: the shared board, plus My Event entries their owners chose to show there.
+    if (state.calendar === 'mdo') return onMdoBoard(it) ? it : null;
     if (state.calendar === 'bd') return isBdItem(it) ? it : null;
-    return isPrivateBd(it) ? occupancyItem(it) : it;
+    return isPrivateItem(it) ? occupancyItem(it) : it;
 }
 const viewList = (list) => (list || []).map(viewItem).filter(Boolean);
 // Title to show in room / clash messages: a private BD title only where BD details may be seen (`reveal`).
-const shownName = (it, reveal) => isPrivateBd(it) && !reveal ? `${(roomById(itemRoomId(it)) || {}).name || 'Room'} – Occupied` : it.name;
+const shownName = (it, reveal) => {
+    if (canReveal(it, reveal)) return it.name;
+    const room = (roomById(itemRoomId(it)) || {}).name;
+    return isTopItem(it) ? `${MD_OCC_LABEL} · ${room || 'Private'}` : `${room || 'Room'} – Occupied`;
+};
 // Refreshment: true / false, or null when not recorded. Older trainings only have `foodBeverage`.
 // Shown as the refreshment type when one was chosen (meetings and trainings), else "Yes" / "No".
 function refreshmentOf(it) {
@@ -1776,6 +1942,168 @@ function refreshmentText(it) {
     if (r === null) return '';
     if (!r) return 'No';
     return it.foodBeverage && it.foodBeverage !== 'No' ? it.foodBeverage : 'Yes';
+}
+
+/* ----- Who should join + Outlook (pure helpers) ----- */
+// Calendar times are Malaysia time (no time zone is stored), so Outlook / .ics times use +08:00.
+const EVENT_TZ_OFFSET = '+08:00', EVENT_TZ_HOURS = 8;
+const PERSONAL_EMAIL_DOMAINS = ['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.com.my', 'ymail.com', 'hotmail.com', 'hotmail.my',
+    'outlook.com', 'outlook.my', 'live.com', 'live.com.my', 'msn.com', 'icloud.com', 'me.com', 'aol.com'];
+const isValidEmail = (s) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]{2,}$/.test(String(s || '').trim());
+const isPersonalEmail = (s) => PERSONAL_EMAIL_DOMAINS.includes((String(s || '').trim().toLowerCase().split('@')[1] || ''));
+const inviteesOf = (it) => (it && Array.isArray(it.invitees) ? it.invitees.filter(p => p && p.name) : []);
+// Employee list from `users` documents ({ id, data }): active people with a name, sorted by name.
+function buildDirectory(docs) {
+    const seen = new Set();
+    const out = [];
+    (docs || []).forEach(({ id, data: d }) => {
+        if (!id || !d || seen.has(id) || String(d.status || '').toLowerCase() === 'resigned') return;
+        const name = (d.name && d.lastName ? `${d.name} ${d.lastName}` : d.name || '').trim();
+        if (!name) return;
+        seen.add(id);
+        out.push({ uid: id, name, staffId: String(d.employeeId || ''), department: d.department ? String(d.department).toUpperCase() : '', email: String(d.email || '').trim() });
+    });
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+// People matching every typed word (name, staff ID or department), leaving out those already picked.
+function searchDirectory(dir, q, pickedUids, limit = 8) {
+    const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return (dir || []).filter(p => !pickedUids.has(p.uid) && words.every(w => `${p.name} ${p.staffId} ${p.department}`.toLowerCase().includes(w))).slice(0, limit);
+}
+/* ----- Invite groups -----
+   Typing a group's keyword in "Who should join?" (e.g. "HOD") lists everyone in it, with "Select all".
+   Edit this list to add or remove people: the database is not changed. Each person is matched to the employee
+   list by email (capitals don't matter); someone without an app account is still invited by email (Outlook). */
+const INVITE_GROUPS = [
+    {
+        keyword: 'HOD', label: 'HODs',
+        members: [
+            { email: 'fadli597@gmail.com', dept: 'BD&Project' },
+            { email: 'sharqawi@suria-grp.com', dept: 'QAQC' },
+            { email: 'ainunasir291@gmail.com', dept: 'QMS' },
+            { email: 'mzainw@yahoo.com', dept: 'PPCL' },
+            { email: 'kamarul@suria-grp.com', dept: 'Prod' },
+            { email: 'fadli@suria-grp.com', dept: 'PVD' }
+        ]
+    }
+];
+// One key per invitee, to avoid duplicates: the account if there is one, else the email.
+const inviteKey = (p) => p && p.uid ? `u:${p.uid}` : `e:${String((p && p.email) || '').trim().toLowerCase()}`;
+// The group named in the search text ("hod", "HODs", "hod qaqc"), and the other words to narrow it.
+function groupForQuery(q) {
+    const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+    for (const group of INVITE_GROUPS) {
+        const k = group.keyword.toLowerCase();
+        const at = words.findIndex(w => w === k || w === k + 's');
+        if (at >= 0) return { group, rest: words.filter((_, j) => j !== at) };
+    }
+    return null;
+}
+// A group's people, matched to the employee list by email.
+function groupMembers(group, dir) {
+    const byMail = new Map();
+    (dir || []).forEach(p => { if (p.email) byMail.set(p.email.trim().toLowerCase(), p); });
+    const seen = new Set();
+    return (group.members || []).map(m => {
+        const mail = String(m.email || '').trim().toLowerCase();
+        if (!mail || seen.has(mail)) return null;
+        seen.add(mail);
+        const p = byMail.get(mail);
+        const dept = String(m.dept || '').toUpperCase();
+        return p
+            ? { uid: p.uid, name: p.name, staffId: p.staffId || '', department: p.department || dept, email: p.email.trim() }
+            : { uid: '', name: `${group.keyword}${m.dept ? ' · ' + m.dept : ''}`, staffId: '', department: dept, email: String(m.email).trim() };
+    }).filter(Boolean);
+}
+// Suggestions for a group search: "Select all" first (when more than one is left), then each person not yet invited.
+function groupSuggestions(q, dir, invitees) {
+    const g = groupForQuery(q);
+    if (!g) return null;
+    const picked = new Set((invitees || []).map(inviteKey));
+    const members = groupMembers(g.group, dir).filter(p => g.rest.every(w => `${p.name} ${p.staffId} ${p.department} ${p.email}`.toLowerCase().includes(w)));
+    const left = members.filter(p => !picked.has(inviteKey(p)));
+    const list = left.length > 1 ? [{ isGroup: true, label: g.group.label, members: left }, ...left] : left;
+    return { group: g.group, members, list };
+}
+// Valid, de-duplicated invite addresses.
+function inviteEmails(invitees) {
+    const seen = new Set();
+    return (invitees || []).map(p => String(p.email || '').trim()).filter(e => {
+        const k = e.toLowerCase();
+        if (!isValidEmail(e) || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+    });
+}
+// Plain-text description used in the Outlook invite and the .ics file.
+function inviteBody(it) {
+    const inv = inviteesOf(it);
+    const link = it.meetingLink && /^https?:\/\//i.test(it.meetingLink) ? it.meetingLink : '';
+    return [
+        it.description || '',
+        it.description ? '' : null,
+        `When: ${fmtDate(it.dateString, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${timeRange(it)}`,
+        locationText(it) ? `Where: ${locationText(it)}` : null,
+        link ? `Meeting link: ${link}` : null,
+        it.organiser ? `Organiser: ${it.organiser}${it.department ? ` (${it.department})` : ''}` : null,
+        inv.length ? `Invited: ${inv.slice(0, 25).map(p => p.name).join(', ')}${inv.length > 25 ? ` and ${inv.length - 25} more` : ''}` : null,
+        '',
+        'Booked via SURIA Calendar'
+    ].filter(x => x !== null).join('\n');
+}
+// Outlook on the web "new event" page, filled in. The organiser reviews it and presses Send.
+function outlookInviteUrl(it) {
+    const params = {
+        path: '/calendar/action/compose',
+        rru: 'addevent',
+        subject: it.name || '',
+        startdt: `${it.dateString}T${it.startTime}:00${EVENT_TZ_OFFSET}`,
+        enddt: `${it.dateString}T${it.endTime}:00${EVENT_TZ_OFFSET}`,
+        location: locationText(it) || '',
+        body: inviteBody(it)
+    };
+    const to = inviteEmails(inviteesOf(it));
+    if (to.length) params.to = to.join(',');
+    // encodeURIComponent (not URLSearchParams): Outlook shows "+" literally instead of a space.
+    return 'https://outlook.office.com/calendar/0/deeplink/compose?' + Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+}
+// .ics (iCalendar) for one or more items; Outlook desktop, phones and Google import it.
+const icsEscape = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+function icsUtc(dateStr, hhmm) {
+    const [y, m, d] = String(dateStr).split('-').map(Number), [h, mi] = String(hhmm).split(':').map(Number);
+    return new Date(Date.UTC(y, m - 1, d, h - EVENT_TZ_HOURS, mi)).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+}
+function icsFold(line) { // lines longer than 75 bytes (UTF-8) continue on the next line, after one space
+    const parts = [];
+    let cur = '', bytes = 0;
+    for (const ch of String(line)) {
+        const cp = ch.codePointAt(0), b = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+        if (bytes + b > 75) { parts.push(cur); cur = ' '; bytes = 1; }
+        cur += ch;
+        bytes += b;
+    }
+    parts.push(cur);
+    return parts.join('\r\n');
+}
+function buildIcs(items, now = new Date()) {
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SURIA//Company Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    (items || []).forEach(it => {
+        if (!it.dateString || isNaN(toMinutes(it.startTime)) || isNaN(toMinutes(it.endTime))) return;
+        lines.push('BEGIN:VEVENT',
+            `UID:${it.col}-${it.id}@suria-calendar`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART:${icsUtc(it.dateString, it.startTime)}`,
+            `DTEND:${icsUtc(it.dateString, it.endTime)}`,
+            `SUMMARY:${icsEscape(it.name)}`,
+            ...(locationText(it) ? [`LOCATION:${icsEscape(locationText(it))}`] : []),
+            `DESCRIPTION:${icsEscape(inviteBody(it))}`,
+            `STATUS:${it.eventStatus === 'tentative' ? 'TENTATIVE' : 'CONFIRMED'}`,
+            'END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.map(icsFold).join('\r\n') + '\r\n';
 }
 // Small markers on chips: BD badge on Suria Event, repeat icon for recurring items.
 const chipMarks = (it) => `${it.seriesId ? '<i class="fas fa-redo chip-rep" aria-hidden="true"></i>' : ''}${state.calendar !== 'bd' && isBdItem(it) ? '<span class="chip-bd" aria-hidden="true">BD</span>' : ''}`;
@@ -1791,6 +2119,8 @@ function statusTags(it) {
     if (it.important) t.push('<span class="tag tag-imp"><i class="fas fa-exclamation" aria-hidden="true"></i> Important</span>');
     if (it.postponed) t.push('<span class="tag tag-info"><i class="fas fa-history" aria-hidden="true"></i> Postponed</span>');
     if (it.seriesId) t.push('<span class="tag tag-info"><i class="fas fa-redo" aria-hidden="true"></i> Recurring</span>');
+    if (isMdItem(it)) t.push(`<span class="tag tag-md"><i class="fas fa-user-lock" aria-hidden="true"></i> My Event${sharedToSuria(it) || sharedToMdo(it) ? '' : ' (private)'}</span>`);
+    if (isMdoItem(it)) t.push('<span class="tag tag-mdo"><i class="fas fa-user-tie" aria-hidden="true"></i> MDO Event</span>');
     if (isBdItem(it) && state.calendar !== 'bd') t.push('<span class="tag tag-bd"><i class="fas fa-briefcase" aria-hidden="true"></i> BD &amp; Project</span>');
     return t.join('');
 }
@@ -1912,7 +2242,7 @@ function renderToday(el, items) {
     const list = viewList(items.filter(isActive)).sort(byTime);
     const now = nowMinutes();
     if (!list.length) {
-        el.innerHTML = `<div class="state-box"><i class="far fa-calendar-check" aria-hidden="true"></i><p>No ${state.calendar === 'bd' ? 'BD &amp; Project ' : ''}events scheduled for today.</p>
+        el.innerHTML = `<div class="state-box"><i class="far fa-calendar-check" aria-hidden="true"></i><p>No ${state.calendar === 'bd' ? 'BD &amp; Project ' : state.calendar === 'md' ? 'personal ' : state.calendar === 'mdo' ? 'MDO ' : ''}events scheduled for today.</p>
             <button type="button" class="btn btn-soft btn-sm" data-quick="add"><i class="fas fa-plus" aria-hidden="true"></i> Add event</button></div>`;
         return;
     }
@@ -2014,7 +2344,8 @@ function renderLocationCard(el, item, label) {
 const state = {
     user: null,
     profile: { fullName: '', staffId: '', department: '' },
-    calendar: 'general',          // 'general' (Suria Event) | 'bd' (BD & Project Activity)
+    calendar: 'general',          // 'general' (Suria Event) | 'bd' (BD & Project Activity) | 'mdo' (MDO Event) | 'md' (My Event)
+    isMd: false,                  // top management: MD Event replaces BD & Project Activity
     todayOk: false,               // today's items loaded (room list can be re-drawn on a calendar switch)
     view: 'month',
     anchor: new Date(),          // the day the current view is built around
@@ -2060,29 +2391,47 @@ const visibleItems = () => viewList(state.items.filter(isActive)).filter(matches
 
 /* ----- Suria Event / BD & Project Activity switch ----- */
 function applyCalendarChrome() {
-    const bd = state.calendar === 'bd';
+    const bd = state.calendar === 'bd', md = state.calendar === 'md', mdo = state.calendar === 'mdo';
     $('#calendarSection').classList.toggle('is-bd', bd);
+    $('#calendarSection').classList.toggle('is-md', md);
+    $('#calendarSection').classList.toggle('is-mdo', mdo);
     $('#bdBanner').hidden = !bd;
-    $('#tabGeneral').setAttribute('aria-selected', String(!bd));
+    $('#mdBanner').hidden = !md;
+    $('#mdoBanner').hidden = !mdo;
+    // Top management sees Suria Event + MDO Event + My Event; everyone else Suria Event + BD & Project Activity.
+    $('#tabBd').hidden = state.isMd;
+    $('#tabMdo').hidden = !state.isMd;
+    $('#tabMd').hidden = !state.isMd;
+    $('#tabGeneral').setAttribute('aria-selected', String(!bd && !md && !mdo));
     $('#tabBd').setAttribute('aria-selected', String(bd));
+    $('#tabMdo').setAttribute('aria-selected', String(mdo));
+    $('#tabMd').setAttribute('aria-selected', String(md));
     const unlocked = isBdUnlocked();
     $('#bdLockIcon').className = `fas ${unlocked ? 'fa-lock-open' : 'fa-lock'} bd-lock`;
     $('#bdLockText').textContent = unlocked ? '' : '(password required)';
-    $('#calTitle').textContent = bd ? 'BD & Project Activity' : 'Suria Event';
-    $('#calSubtitle').textContent = bd
-        ? 'BD & Project Department meetings, project updates and business activities'
-        : 'Schedule and manage company events, trainings and meeting rooms';
-    $('#addEventBtn').innerHTML = bd
-        ? '<i class="fas fa-plus" aria-hidden="true"></i> Add BD &amp; Project Activity'
-        : '<i class="fas fa-plus" aria-hidden="true"></i> Add Event / Book Room';
-    $('#todayTitle').textContent = bd ? "Today's BD & Project Activities" : "Today's Events";
+    $('#calTitle').textContent = md ? 'My Event' : mdo ? 'MDO Event' : bd ? 'BD & Project Activity' : 'Suria Event';
+    $('#calSubtitle').textContent = md
+        ? 'Your appointments and the meetings you are invited to'
+        : mdo ? 'Shared calendar for top management'
+        : bd
+            ? 'BD & Project Department meetings, project updates and business activities'
+            : 'Schedule and manage company events, trainings and meeting rooms';
+    $('#addEventBtn').innerHTML = md
+        ? '<i class="fas fa-plus" aria-hidden="true"></i> Add My Event'
+        : mdo ? '<i class="fas fa-plus" aria-hidden="true"></i> Add MDO Event'
+        : bd
+            ? '<i class="fas fa-plus" aria-hidden="true"></i> Add BD &amp; Project Activity'
+            : '<i class="fas fa-plus" aria-hidden="true"></i> Add Event / Book Room';
+    $('#todayTitle').textContent = md ? 'My Events Today' : mdo ? "Today's MDO Events" : bd ? "Today's BD & Project Activities" : "Today's Events";
 }
 async function switchCalendar(cal) {
     if (cal === state.calendar) return;
+    // MDO Event and My Event are only for top management (no password); for them they replace BD & Project Activity.
+    if (((cal === 'md' || cal === 'mdo') && !state.isMd) || (cal === 'bd' && state.isMd)) return;
     const wasUnlocked = isBdUnlocked();
     if (cal === 'bd' && !(await requireBdAccess())) { $('#tabGeneral').focus(); return; }
     state.calendar = cal;
-    try { history.replaceState(null, '', cal === 'bd' ? '#bd' : location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, '', cal === 'bd' || cal === 'md' || cal === 'mdo' ? '#' + cal : location.pathname + location.search); } catch (e) {}
     applyCalendarChrome();
     drawView();
     renderToday($('#todayList'), state.todayItems);
@@ -2270,7 +2619,7 @@ function openDayList(ds) {
 function openAllList() {
     const items = visibleItems().slice().sort((a, b) => a.dateString.localeCompare(b.dateString) || byTime(a, b));
     const groups = groupByDate(items);
-    $('#listTitle').textContent = state.search ? `Search results` : state.calendar === 'bd' ? 'All BD & Project activities' : 'All events';
+    $('#listTitle').textContent = state.search ? `Search results` : state.calendar === 'bd' ? 'All BD & Project activities' : state.calendar === 'md' ? 'All my events' : state.calendar === 'mdo' ? 'All MDO events' : 'All events';
     $('#listSub').textContent = `${rangeLabel()} · ${items.length} ${items.length === 1 ? 'event' : 'events'}`;
     $('#listBody').innerHTML = items.length
         ? Array.from(groups.entries()).map(([ds, list]) => `<h3 class="section-title" style="padding:0;margin:14px 0 8px">${esc(fmtDate(ds, { weekday: 'long', day: 'numeric', month: 'long' }))}</h3><div class="agenda-list">${list.map(eventCard).join('')}</div>`).join('')
@@ -2290,7 +2639,8 @@ async function ensureCanManage(it, what) {
 function openOccupancy(realKey) {
     const raw = itemIndex.get(realKey);
     const occ = raw && occupancyItem(raw);
-    if (!occ) { toast('This booking is no longer available.', 'error'); return; }
+    if (!occ) { toast(isTopItem(raw) ? 'This is a private appointment.' : 'This booking is no longer available.', 'error'); return; }
+    const md = isTopItem(raw);
     const row = (icon, label, value) => `<dt><i class="fas ${icon}" aria-hidden="true"></i> ${label}</dt><dd>${value}</dd>`;
     $('#detailsType').innerHTML = `<i class="fas ${OCCUPIED_CAT.icon}" aria-hidden="true" style="color:${OCCUPIED_CAT.color}"></i> Room occupied`;
     $('#detailsTitle').textContent = occ.name;
@@ -2301,13 +2651,69 @@ function openOccupancy(realKey) {
             ${row('fa-calendar-alt', 'Date', esc(fmtDate(occ.dateString, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))}
             ${row('fa-clock', 'Time', `${esc(timeRange(occ))} <span class="muted">(${esc(fmtDuration(occ.startTime, occ.endTime))})</span>`)}
         </dl>
-        <div class="detail-status"><div class="status-line info"><i class="fas fa-lock" aria-hidden="true"></i> <span>This room is booked for a private BD &amp; Project activity. Its details are shown only on BD &amp; Project Activity.</span></div></div>`;
-    $('#detailsFoot').innerHTML = `<button type="button" class="btn btn-ghost" data-close>Close</button>
-        <button type="button" class="btn btn-teal" data-act="open-bd"><i class="fas fa-briefcase" aria-hidden="true"></i> Open in BD &amp; Project Activity</button>`;
+        <div class="detail-status"><div class="status-line info"><i class="fas fa-lock" aria-hidden="true"></i> <span>${md
+            ? 'This room is booked by top management (MDO). The details are private.'
+            : 'This room is booked for a private BD &amp; Project activity. Its details are shown only on BD &amp; Project Activity.'}</span></div></div>`;
+    // The way in: BD & Project Activity (password) for BD bookings; MD Event only for its owner or invitee who has MD Event.
+    const openBtn = md
+        ? (state.isMd && isMdItem(raw) && involvesMe(raw) ? '<button type="button" class="btn btn-violet" data-act="open-md"><i class="fas fa-user-lock" aria-hidden="true"></i> Open in My Event</button>'
+            : state.isMd && onMdoBoard(raw) ? '<button type="button" class="btn btn-amber" data-act="open-mdo"><i class="fas fa-user-tie" aria-hidden="true"></i> Open in MDO Event</button>' : '')
+        : (state.isMd ? '' : '<button type="button" class="btn btn-teal" data-act="open-bd"><i class="fas fa-briefcase" aria-hidden="true"></i> Open in BD &amp; Project Activity</button>');
+    $('#detailsFoot').innerHTML = `<button type="button" class="btn btn-ghost" data-close>Close</button>${openBtn}`;
     $('#detailsDialog')._item = null;
     $('#detailsDialog')._occKey = realKey;
     openDialog($('#detailsDialog'));
 }
+
+// "Invited" row in the details: count, then names (first 8, the rest folded away).
+function invitedHtml(it) {
+    const inv = inviteesOf(it);
+    if (!inv.length) return '';
+    const one = (p) => `<li>${esc(p.name)}${p.department ? ` <span class="muted">· ${esc(p.department)}</span>` : ''}</li>`;
+    const rest = inv.slice(8);
+    return `<b>${inv.length}</b> ${inv.length === 1 ? 'person' : 'people'}<ul class="invite-names">${inv.slice(0, 8).map(one).join('')}</ul>`
+        + (rest.length ? `<details class="invite-more"><summary>+${rest.length} more</summary><ul class="invite-names">${rest.map(one).join('')}</ul></details>` : '');
+}
+// Outlook invite + .ics buttons for an active item.
+function outlookBarHtml(it) {
+    const inv = inviteesOf(it);
+    const mails = inviteEmails(inv).length;
+    const noMail = inv.filter(p => !isValidEmail(p.email)).length;
+    const label = inv.length ? 'Send Outlook invite' : 'Open in Outlook';
+    const hint = inv.length
+        ? `Outlook opens with ${mails} ${mails === 1 ? 'address' : 'addresses'} filled in. Check it, then press Send in Outlook.${noMail ? ` ${noMail} ${noMail === 1 ? 'person has' : 'people have'} no email and won't get it.` : ''}`
+        : 'No one is invited yet: Outlook opens the event for your own calendar. Add people with Edit → Who should join?';
+    return `<div class="outlook-bar">
+            <a class="btn btn-soft" href="${esc(outlookInviteUrl(it))}" target="_blank" rel="noopener"><i class="fas fa-envelope" aria-hidden="true"></i> ${label}${it.seriesId ? ' (this date)' : ''}</a>
+            <button type="button" class="btn btn-soft" data-ics><i class="fas fa-calendar-plus" aria-hidden="true"></i> Add to my calendar (.ics)</button>
+            <p class="outlook-hint">${esc(hint)}${it.seriesId ? ' The .ics file has every remaining date of this series.' : ''}</p>
+        </div>`;
+}
+async function downloadIcs(it, btn) {
+    btn.disabled = true;
+    try {
+        let items = [it];
+        if (it.seriesId) { try { const list = await loadSeriesFrom(it); if (list.length) items = list; } catch (e) { /* this date only */ } }
+        const blob = new Blob([buildIcs(items)], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${String(it.name || 'event').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 60) || 'event'}_${it.dateString}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        toast(items.length > 1 ? `Calendar file with ${items.length} dates downloaded.` : 'Calendar file downloaded. Open it to add the event.', 'success');
+    } catch (e) {
+        console.error(e);
+        toast('Could not create the calendar file.', 'error');
+    } finally { btn.disabled = false; }
+}
+$('#detailsBody').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ics]');
+    const it = $('#detailsDialog')._item;
+    if (b && it) downloadIcs(it, b);
+});
 
 async function openDetails(key) {
     if (key.startsWith('occ|')) { openOccupancy(key.slice(4)); return; }
@@ -2319,7 +2725,8 @@ async function openDetails(key) {
         itemIndex.set(key, it);
     }
     // Safety net: outside BD & Project Activity, a private BD item opens as its occupancy view unless BD is unlocked.
-    if (isPrivateBd(it) && state.calendar !== 'bd' && !isBdUnlocked()) { openOccupancy(it.key); return; }
+    if (isPrivateBd(it) && state.calendar !== 'bd' && !isBdUnlocked() && !involvesMe(it)) { openOccupancy(it.key); return; }
+    if (isTopItem(it) && !canReveal(it)) { openOccupancy(it.key); return; } // top management entry this person may not see
     $('#detailsDialog')._occKey = null;
     state.pinnedKey = it.key;
     refreshLocationCard();
@@ -2339,7 +2746,11 @@ async function openDetails(key) {
             ${row('fa-calendar-alt', 'Date', esc(fmtDate(it.dateString, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))}
             ${row('fa-clock', 'Time', `${esc(timeRange(it))} <span class="muted">(${esc(fmtDuration(it.startTime, it.endTime))})</span>`)}
             ${it.seriesId ? row('fa-redo', 'Repeats', esc((it.recurrence && it.recurrence.text) || 'Recurring series')) : ''}
-            ${row('fa-briefcase', 'Calendar', it.calendar === 'bd'
+            ${row('fa-briefcase', 'Calendar', isMdoItem(it)
+                ? `MDO Event <span class="muted">(top management${it.ownerName ? ' · added by ' + esc(it.ownerName) : ''}; ${itemRoomId(it) ? 'Suria Event shows only “MDO · Room”' : 'not shown on Suria Event'})</span>`
+                : isMdItem(it)
+                ? `My Event${it.ownerName ? ' · ' + esc(it.ownerName) : ''} <span class="muted">(${[sharedToSuria(it) ? 'also on Suria Event' : (itemRoomId(it) ? 'Suria Event shows only “MDO · Room”' : 'not on Suria Event'), sharedToMdo(it) ? 'also on MDO Event' : 'not on MDO Event'].join('; ')})</span>`
+                : it.calendar === 'bd'
                 ? (isPrivateBd(it)
                     ? `BD &amp; Project Activity only <span class="muted">(${itemRoomId(it) ? 'Suria Event shows the room as occupied, without details' : 'not shown on Suria Event'})</span>`
                     : 'BD &amp; Project Activity <span class="muted">(also on Suria Event)</span>')
@@ -2350,6 +2761,7 @@ async function openDetails(key) {
             ${row('fa-user-tie', isTraining ? 'PIC / Organiser' : 'Organiser', esc(it.organiser))}
             ${row('fa-building', 'Department', esc(it.department || ''))}
             ${row('fa-users', 'Attendees', it.attendeesCount ? esc(it.attendeesCount) : '')}
+            ${row('fa-user-friends', 'Invited', invitedHtml(it))}
             ${isTraining ? row('fa-chalkboard-teacher', 'Trainer', esc(it.trainerName || '')) : ''}
             ${isTraining ? row('fa-tag', 'Training type', esc(it.category || 'Not specified')) : ''}
             ${isTraining ? row('fa-chair', 'Capacity', '<span id="detailSeats"><i class="fas fa-circle-notch spin" aria-hidden="true"></i> Loading…</span>') : ''}
@@ -2362,6 +2774,7 @@ async function openDetails(key) {
         </dl>
         ${it.description ? `<div class="detail-note"><strong>Description</strong><br>${esc(it.description)}</div>` : ''}
         ${it.notes ? `<div class="detail-note"><strong>Notes</strong><br>${esc(it.notes)}</div>` : ''}
+        ${isActive(it) ? outlookBarHtml(it) : ''}
         <div class="detail-status" id="detailStatus"></div>`;
 
     const active = isActive(it);
@@ -2395,6 +2808,20 @@ async function openDetails(key) {
 $('#detailsFoot').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
+    if (btn.dataset.act === 'open-md') { // the owner, from an "MDO · Room" view on Suria Event
+        const key = $('#detailsDialog')._occKey;
+        closeDialog($('#detailsDialog'));
+        await switchCalendar('md');
+        if (state.calendar === 'md' && key) openDetails(key);
+        return;
+    }
+    if (btn.dataset.act === 'open-mdo') { // a top management person, from an "MDO · Room" view on Suria Event
+        const key = $('#detailsDialog')._occKey;
+        closeDialog($('#detailsDialog'));
+        await switchCalendar('mdo');
+        if (state.calendar === 'mdo' && key) openDetails(key);
+        return;
+    }
     if (btn.dataset.act === 'open-bd') { // from a "Room – Occupied" view: open the real item after the BD password
         const key = $('#detailsDialog')._occKey;
         closeDialog($('#detailsDialog'));
@@ -2429,6 +2856,7 @@ function openCancel(it) {
     scopeWrap.hidden = !it.seriesId;
     document.querySelector('input[name="cancelScope"][value="one"]').checked = true;
     $('#cancelScopeCount').textContent = '';
+    $('#cancelOutlookNote').hidden = !inviteesOf(it).length;
     if (it.seriesId) {
         loadSeriesFrom(it).then(list => {
             if (cancelTarget === it) $('#cancelScopeCount').textContent = `(${list.length} ${list.length === 1 ? 'date' : 'dates'}: ${fmtDate(it.dateString, { day: 'numeric', month: 'short' })} – ${fmtDate(list[list.length - 1].dateString, { day: 'numeric', month: 'short', year: 'numeric' })})`;
@@ -2483,6 +2911,7 @@ function openPostpone(it) {
     ['#ppDate', '#ppStart', '#ppEnd'].forEach(s => clearError($(s)));
     $('#ppAvail').innerHTML = '';
     $('#ppAvail').className = 'avail';
+    $('#ppOutlookNote').hidden = !inviteesOf(it).length;
     openDialog($('#postponeDialog'), $('#ppDate'));
     schedulePpCheck();
 }
@@ -2563,6 +2992,7 @@ function buildNotifications(items, since) {
     const bdUnlocked = isBdUnlocked();
     items.forEach(it => {
         if (isPrivateBd(it) && !bdUnlocked) return; // private BD activities are announced only to BD & Project users
+        if (isTopItem(it) && !canReveal(it)) return; // top management entries: only those who may see them
         if (it.createdAtDate && it.createdAtDate >= since && it.createdBy !== me && (!it.seriesId || firstOfSeries.get(it.seriesId) === it))
             out.push({ type: 'created', at: it.createdAtDate, item: it, group: `${it.key}|created`, text: `${it.important ? 'Important: ' : 'New '}${it.seriesId ? 'recurring ' : ''}${kind(it)} “${it.name}”${it.seriesId && it.recurrence && it.recurrence.text ? ` (${it.recurrence.text.toLowerCase()})` : ''}` });
         if (it.status === 'cancelled' && it.cancelledAtDate && it.cancelledAtDate >= since && it.cancelledBy !== me)
@@ -2627,7 +3057,10 @@ const form = {
     availSeq: 0, availTimer: null,
     ackSig: null,                   // warnings the user has already seen (second Save = "Save anyway")
     seriesCache: null,              // following occurrences, loaded once per form opening
-    weekday: null                   // weekday of fDate, to keep "On these days" in step with the date
+    weekday: null,                  // weekday of fDate, to keep "On these days" in step with the date
+    invitees: [],                   // "Who should join?": [{ uid, name, staffId, department, email }]
+    directory: null,                // employee list, once loaded
+    suggest: [], activeOpt: -1      // picker suggestions and the highlighted one
 };
 
 function setError(el, message) {
@@ -2672,7 +3105,7 @@ function applyType(type) {
     else { cat.disabled = false; if (cat.value === 'Training') cat.value = ''; }
     F('formTitle').textContent = form.mode === 'edit'
         ? (isTraining ? 'Edit training' : 'Edit event')
-        : (isTraining ? 'Add training' : form.calendar === 'bd' ? 'Add BD & Project Activity' : 'Add Event / Book Room');
+        : (isTraining ? 'Add training' : form.calendar === 'md' ? 'Add My Event' : form.calendar === 'mdo' ? 'Add MDO Event' : form.calendar === 'bd' ? 'Add BD & Project Activity' : 'Add Event / Book Room');
     applyRefreshment();
 }
 
@@ -2695,6 +3128,160 @@ function applyTrainer() {
     F('trainerOpt').hidden = req;
 }
 const readShare = () => (document.querySelector('input[name="shareSuria"]:checked') || {}).value === 'yes';
+
+/* ----- "Who should join?" picker ----- */
+function inviteNote(email, p) {
+    const e = String(email || '').trim();
+    if (!e) return { cls: 'warn', text: "No email – won't get the Outlook invite" };
+    if (!isValidEmail(e)) return { cls: 'warn', text: 'Check this email address' };
+    const noAccount = p && !p.uid ? 'No app account – Outlook invite only' : '';
+    if (isPersonalEmail(e)) return { cls: 'warn', text: ['Personal email – use their work address if they have one', noAccount].filter(Boolean).join(' · ') };
+    return { cls: '', text: noAccount };
+}
+function paintInviteNote(i) {
+    const el = F(`inv-note-${i}`);
+    if (!el) return;
+    const n = inviteNote(form.invitees[i] && form.invitees[i].email, form.invitees[i]);
+    el.className = `invite-note${n.cls ? ' ' + n.cls : ''}`;
+    el.textContent = n.text;
+}
+function renderInvitees() {
+    const n = form.invitees.length;
+    F('inviteCount').textContent = n ? `${n} ${n === 1 ? 'person' : 'people'} invited` : '';
+    F('inviteList').innerHTML = form.invitees.map((p, i) => `
+        <li class="invite-row">
+            <div class="invite-who"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${esc([p.department, p.staffId].filter(Boolean).join(' · ') || '—')}</small></div>
+            <div class="invite-mail">
+                <label class="sr-only" for="inv-email-${i}">Email for ${esc(p.name)}</label>
+                <input type="email" id="inv-email-${i}" data-inv="${i}" value="${esc(p.email)}" placeholder="name@company.com" autocomplete="off" spellcheck="false" aria-describedby="inv-note-${i} err-inv-email-${i}">
+                <p class="invite-note" id="inv-note-${i}"></p>
+                <p class="field-error" id="err-inv-email-${i}"></p>
+            </div>
+            <button type="button" class="invite-remove" data-remove-invitee="${i}" aria-label="Remove ${esc(p.name)}"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </li>`).join('');
+    form.invitees.forEach((_, i) => paintInviteNote(i));
+}
+function hideSuggest() {
+    const box = F('inviteSuggest');
+    box.hidden = true;
+    box.innerHTML = '';
+    form.suggest = [];
+    form.activeOpt = -1;
+    F('fInviteSearch').setAttribute('aria-expanded', 'false');
+    F('fInviteSearch').removeAttribute('aria-activedescendant');
+}
+function showSuggestNote(text) {
+    form.suggest = [];
+    form.activeOpt = -1;
+    F('inviteSuggest').innerHTML = `<li class="is-note" role="option" aria-disabled="true">${esc(text)}</li>`;
+    F('inviteSuggest').hidden = false;
+    F('fInviteSearch').setAttribute('aria-expanded', 'true');
+}
+function paintSuggest() {
+    const box = F('inviteSuggest'), input = F('fInviteSearch');
+    box.innerHTML = form.suggest.map((p, i) => p.isGroup
+        ? `<li role="option" class="is-group" id="inv-opt-${i}" data-opt="${i}" aria-selected="${i === form.activeOpt}"><span><i class="fas fa-users" aria-hidden="true"></i> Select all ${esc(p.label)} (${p.members.length})</span><small>Adds everyone listed below</small></li>`
+        : `<li role="option" id="inv-opt-${i}" data-opt="${i}" aria-selected="${i === form.activeOpt}">${esc(p.name)}<small>${esc([p.department, p.staffId].filter(Boolean).join(' · '))}${p.email ? '' : ' · no email'}${p.uid ? '' : ' · no app account'}</small></li>`).join('');
+    box.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    if (form.activeOpt >= 0) {
+        input.setAttribute('aria-activedescendant', `inv-opt-${form.activeOpt}`);
+        const li = F(`inv-opt-${form.activeOpt}`);
+        if (li) li.scrollIntoView({ block: 'nearest' });
+    } else input.removeAttribute('aria-activedescendant');
+}
+async function updateSuggest() {
+    const q = F('fInviteSearch').value.trim();
+    if (!q) { hideSuggest(); return; }
+    let dir = form.directory;
+    if (!dir) {
+        showSuggestNote('Loading employee list…');
+        try { dir = form.directory = await loadDirectory(); }
+        catch (e) {
+            if (F('fInviteSearch').value.trim() !== q) return;
+            if (!groupForQuery(q)) { showSuggestNote('Employee list unavailable. Please try again later.'); return; }
+            dir = []; // a group can still be invited by email
+        }
+        if (F('fInviteSearch').value.trim() !== q) return; // the text changed while loading; that input event updates the list
+    }
+    const grp = groupSuggestions(q, dir, form.invitees);
+    if (grp) {
+        form.suggest = grp.list;
+        form.activeOpt = form.suggest.length ? 0 : -1;
+        if (!form.suggest.length) { showSuggestNote(grp.members.length ? `All ${grp.group.label} are already invited` : `No ${grp.group.label} match "${q}"`); return; }
+        paintSuggest();
+        return;
+    }
+    form.suggest = searchDirectory(dir, q, new Set(form.invitees.map(p => p.uid).filter(Boolean)));
+    form.activeOpt = form.suggest.length ? 0 : -1;
+    if (!form.suggest.length) { showSuggestNote(`No one matches "${q}"`); return; }
+    paintSuggest();
+}
+function addInvitee(p) {
+    if (!p) return;
+    const picked = new Set(form.invitees.map(inviteKey));
+    const people = (p.isGroup ? p.members : [p]).filter(x => !picked.has(inviteKey(x)));
+    if (!people.length) return;
+    people.forEach(x => form.invitees.push({ uid: x.uid || '', name: x.name, staffId: x.staffId || '', department: x.department || '', email: x.email || '' }));
+    if (p.isGroup) toast(`${people.length} ${p.label} added.`, 'success');
+    F('fInviteSearch').value = '';
+    hideSuggest();
+    renderInvitees();
+    resetAck();
+    F('fInviteSearch').focus();
+}
+F('fInviteSearch').addEventListener('input', () => { updateSuggest(); });
+F('fInviteSearch').addEventListener('keydown', (e) => {
+    const open = !F('inviteSuggest').hidden;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!open) { updateSuggest(); return; }
+        if (!form.suggest.length) return;
+        const d = e.key === 'ArrowDown' ? 1 : -1;
+        form.activeOpt = (form.activeOpt + d + form.suggest.length) % form.suggest.length;
+        paintSuggest();
+    } else if (e.key === 'Enter') {
+        e.preventDefault(); // never submit the form from the search box
+        if (open && form.suggest[form.activeOpt]) addInvitee(form.suggest[form.activeOpt]);
+    } else if (e.key === 'Escape' && open) {
+        e.preventDefault();   // close the list, not the dialog
+        e.stopPropagation();
+        hideSuggest();
+    }
+});
+F('fInviteSearch').addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== F('fInviteSearch')) hideSuggest(); }, 150); });
+// Keep focus in the search box while picking with the mouse or a finger.
+F('inviteSuggest').addEventListener('mousedown', (e) => e.preventDefault());
+F('inviteSuggest').addEventListener('click', (e) => {
+    const li = e.target.closest('[data-opt]');
+    if (li) addInvitee(form.suggest[Number(li.dataset.opt)]);
+});
+F('inviteList').addEventListener('input', (e) => {
+    const el = e.target.closest('[data-inv]');
+    if (!el) return;
+    const i = Number(el.dataset.inv);
+    if (!form.invitees[i]) return;
+    form.invitees[i].email = el.value.trim();
+    clearError(el);
+    paintInviteNote(i);
+    resetAck();
+});
+F('inviteList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-remove-invitee]');
+    if (!b) return;
+    form.invitees.splice(Number(b.dataset.removeInvitee), 1);
+    renderInvitees();
+    resetAck();
+    F('fInviteSearch').focus();
+});
+function resetInvitePicker(item) {
+    form.invitees = inviteesOf(item).map(p => ({ uid: p.uid || '', name: p.name, staffId: p.staffId || '', department: p.department || '', email: p.email || '' }));
+    F('fInviteSearch').value = '';
+    hideSuggest();
+    renderInvitees();
+    // Load the employee list in the background, so the first search is quick.
+    if (!form.directory) loadDirectory().then(d => { form.directory = d; }).catch(() => {});
+}
 
 function renderTrainSubs(cat, selected = '') {
     const subs = TRAINING_CATEGORIES[cat] || [];
@@ -2739,12 +3326,24 @@ function openForm(prefill = {}, item = null) {
     F('formError').hidden = true;
     form.mode = item ? 'edit' : 'create';
     form.item = item;
+    resetInvitePicker(item);
     form.ids = {};
     form.ackSig = null;
     form.seriesCache = null;
-    form.calendar = item ? (item.calendar === 'bd' ? 'bd' : 'general') : state.calendar;
+    form.calendar = item ? (['bd', 'md', 'mdo'].includes(item.calendar) ? item.calendar : 'general') : state.calendar;
+    const isMdForm = form.calendar === 'md' || form.calendar === 'mdo'; // top management: My Event or MDO Event
     $('#formDialog').classList.toggle('is-bd', form.calendar === 'bd');
+    $('#formDialog').classList.toggle('is-md', form.calendar === 'md');
+    $('#formDialog').classList.toggle('is-mdo', form.calendar === 'mdo');
     F('formCalNote').hidden = form.calendar !== 'bd';
+    F('formMdNote').hidden = form.calendar !== 'md';
+    F('formMdoNote').hidden = form.calendar !== 'mdo';
+    // My Event: also show on Suria Event / MDO Event? Only its owner may change this (default: neither).
+    F('mdShareWrap').hidden = form.calendar !== 'md' || (!!item && item.ownerUid !== myUid());
+    F('fShareSuria').checked = !!(item && item.shareToSuria === true);
+    F('fShareMdo').checked = !!(item && item.shareToMdo === true);
+    // Top management entries are events / meetings only: a training would appear on the public Check-In and Records pages.
+    F('typeSeg').hidden = isMdForm;
     // "Display on Suria Event Calendar?": always asked for a new BD activity (default No). When editing, only someone
     // with BD access can change it; otherwise the saved value is kept as it is. Older BD items (no field) count as Yes.
     F('shareWrap').hidden = form.calendar !== 'bd' || (!!item && !isBdUnlocked());
@@ -2785,7 +3384,7 @@ function openForm(prefill = {}, item = null) {
         F('fPlatform').value = item.onlinePlatform || '';
         F('fLink').value = item.meetingLink || '';
         F('fNotes').value = item.notes || '';
-        const refresh = refreshmentOf(item); // older items without an answer must pick Yes or No when edited
+        const refresh = refreshmentOf(item); // older items without an answer open with the default (No)
         if (refresh !== null) setRadio('refreshment', refresh ? 'yes' : 'no');
         if (item.col === COL_TRAININGS) {
             const { cat, sub } = splitTrainingCategory(item.category);
@@ -2801,9 +3400,9 @@ function openForm(prefill = {}, item = null) {
             F('fTrainer').value = item.trainerName || '';
         }
     } else {
-        applyType(prefill.type || 'event');
-        if (prefill.category) F('fCategory').value = prefill.category;
-        else if (form.calendar === 'bd') F('fCategory').value = 'Meeting';
+        applyType(isMdForm ? 'event' : (prefill.type || 'event'));
+        if (prefill.category && !(isMdForm && prefill.category === 'Training')) F('fCategory').value = prefill.category;
+        else if (form.calendar === 'bd' || isMdForm) F('fCategory').value = 'Meeting';
         F('fOrganiser').value = state.profile.fullName || '';
         setDepartment(form.calendar === 'bd' ? BD_DEPT : (state.profile.department || ''));
         F('fDate').value = prefill.date || state.selectedDate || todayStr();
@@ -2842,8 +3441,8 @@ function scheduleChecks() {
 // Private BD details are revealed only when working in BD & Project Activity (the form's or the page's calendar).
 const revealFor = (prefix) => (prefix === 'form' ? form.calendar : state.calendar) === 'bd';
 function conflictLine(c, reveal) {
-    const hidden = isPrivateBd(c) && !reveal;
-    return `<li><b>${esc(shownName(c, reveal))}</b> · ${esc(timeRange(c))}${!hidden && c.organiser ? ' · ' + esc(c.organiser) : ''}${hidden ? ' <span class="small">(private BD &amp; Project booking)</span>' : ''}${c.eventStatus === 'tentative' ? ' (tentative)' : ''}</li>`;
+    const hidden = !canReveal(c, reveal);
+    return `<li><b>${esc(shownName(c, reveal))}</b> · ${esc(timeRange(c))}${!hidden && c.organiser ? ' · ' + esc(c.organiser) : ''}${hidden ? ` <span class="small">(${isTopItem(c) ? 'top management booking' : 'private BD &amp; Project booking'})</span>` : ''}${c.eventStatus === 'tentative' ? ' (tentative)' : ''}</li>`;
 }
 function renderAvailability(box, res, roomId, prefix) {
     const name = esc(roomById(roomId).name);
@@ -3069,7 +3668,7 @@ function findClashes(items, cand, ignore) {
     const org = String(cand.organiser || '').trim().toLowerCase();
     (items || []).forEach(it => {
         if (!it || isIgnored(it, ignore) || it.dateString !== cand.dateString || !isActive(it)) return;
-        if (!cand.reveal && isPrivateBd(it)) return;
+        if (!canReveal(it, cand.reveal)) return; // private BD / other people's MD entries: never named here
         const is = toMinutes(it.startTime), ie = toMinutes(it.endTime);
         const overlap = !isNaN(s) && !isNaN(e) && !isNaN(is) && !isNaN(ie) && overlaps(s, e, is, ie);
         const sameTitle = !!title && normTitle(it.name) === title;
@@ -3081,6 +3680,8 @@ function findClashes(items, cand, ignore) {
         if (cand.department && it.department === cand.department) reasons.push(`same department (${it.department})`);
         if (org && String(it.organiser || '').trim().toLowerCase() === org) reasons.push('same organiser');
         if (cand.calendar === 'bd' && !isBdItem(it)) reasons.push('on Suria Event');
+        if (cand.calendar === 'md' && involvesMe(it)) reasons.push('already in your calendar');
+        if (cand.calendar === 'mdo' && onMdoBoard(it)) reasons.push('on MDO Event');
         if (it.eventCategory === 'Company Event') reasons.push('company-wide event');
         else if (it.important) reasons.push('important event');
         if (reasons.length) res.conflicts.push({ item: it, reasons });
@@ -3104,12 +3705,12 @@ async function planTargets(v) {
     return [{ dateString: v.date }];
 }
 
-const whichCal = (it) => isBdItem(it) ? 'BD & Project Activity' : 'Suria Event';
+const whichCal = (it) => isMdItem(it) ? 'My Event' : isMdoItem(it) ? 'MDO Event' : isBdItem(it) ? 'BD & Project Activity' : 'Suria Event';
 const clashLine = (it, extra = '') => `<b>${esc(it.name)}</b> · ${esc(timeRange(it))}${it.organiser ? ' · ' + esc(it.organiser) : ''} <span class="muted">(${esc(whichCal(it))}${locationText(it) ? ' · ' + esc(locationText(it)) : ''})</span>${extra}`;
 
 function renderLocationInfo(box, loc) {
     const other = otherLocationById(loc);
-    const what = other && ({ External: 'External venues are', Online: 'Online meetings are' }[loc] || `${other.name} is`);
+    const what = other && ({ External: 'Venues outside Suria are', Online: 'Online meetings are' }[loc] || `${other.name} is`);
     if (what) {
         box.className = 'avail info';
         box.innerHTML = `<div class="avail-head"><i class="fas fa-info-circle" aria-hidden="true"></i> ${what} not a Suria meeting room, so no room booking is needed.</div>`;
@@ -3258,6 +3859,7 @@ function readForm() {
         food: F('fFood').value,
         refreshment: readRefreshment(),   // 'yes' | 'no' | '' (not answered)
         share: readShare(),               // BD only: also show the details on Suria Event
+        invitees: form.invitees.map(p => ({ uid: p.uid, name: p.name, staffId: p.staffId, department: p.department, email: String(p.email || '').trim() })),
         notes: F('fNotes').value.trim()
     };
 }
@@ -3288,11 +3890,12 @@ function validate(v) {
     need(v.end, 'fEnd', 'Choose an end time.');
     if (v.start && v.end && toMinutes(v.end) <= toMinutes(v.start)) errors.push([F('fEnd'), 'End time must be after the start time.']);
     need(v.location, 'fLocation', 'Choose a location.');
-    if (v.location === 'External') need(v.external, 'fExternal', 'Enter the external venue or address.');
+    if (v.location === 'External') need(v.external, 'fExternal', 'Enter the venue or address outside Suria.');
     if (v.location === 'Online') {
         need(v.platform, 'fPlatform', 'Choose the online platform.');
         if (v.link) need(/^https?:\/\/\S+$/i.test(v.link), 'fLink', 'Enter a full link starting with https://');
     }
+    v.invitees.forEach((p, i) => { if (p.email && !isValidEmail(p.email)) errors.push([F(`inv-email-${i}`), 'Enter a valid email, or leave it empty.']); });
     if (refreshmentApplies() && !v.refreshment) errors.push([document.querySelector('input[name="refreshment"]'), 'Choose Yes or No.', 'err-refreshment']);
     return errors;
 }
@@ -3328,9 +3931,21 @@ function buildPayload(v) {
         where,                                            // Check-In and Records show `where`
         notes: v.notes,
         refreshmentNeeded: refreshment,                   // true / false for meetings & trainings, null otherwise
+        invitees: v.invitees,                             // "Who should join?" (emails as shown in the form)
+        inviteeUids: v.invitees.map(p => p.uid).filter(Boolean), // for "meetings I'm invited to"
         foodBeverage: refreshment === null ? '' : refreshment ? v.food : 'No', // refreshment type (same values trainings always used)
-        calendar: form.calendar                           // 'general' (Suria Event) | 'bd' (BD & Project Activity)
+        calendar: form.calendar                           // 'general' (Suria Event) | 'bd' (BD & Project) | 'mdo' (MDO Event) | 'md' (My Event)
     };
+    // My Event / MDO Event: the owner stays the person who first created it (an admin edit does not take it over).
+    if (form.calendar === 'md' || form.calendar === 'mdo') {
+        data.ownerUid = (form.item && form.item.ownerUid) || myUid();
+        data.ownerName = (form.item && form.item.ownerName) || actor().name;
+    }
+    // My Event: where else it shows. Left untouched when someone other than the owner edits it.
+    if (form.calendar === 'md' && !F('mdShareWrap').hidden) {
+        data.shareToSuria = F('fShareSuria').checked;
+        data.shareToMdo = F('fShareMdo').checked;
+    }
     // BD only: show the details on Suria Event too? (Room occupancy is always visible and always checked.)
     // Edited without BD access, the field is left untouched.
     if (form.calendar === 'bd' && !F('shareWrap').hidden) data.shareToSuria = v.share;
@@ -3557,8 +4172,9 @@ $$('.cal-switch [data-cal]').forEach(b => b.addEventListener('click', () => swit
 $('.cal-switch').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const other = e.target.closest('[data-cal]') === $('#tabGeneral') ? $('#tabBd') : $('#tabGeneral');
-    other.focus();
+    const tabs = $$('.cal-switch [data-cal]').filter(b => !b.hidden);
+    const i = tabs.indexOf(e.target.closest('[data-cal]'));
+    tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length].focus();
 });
 $('#bellBtn').addEventListener('click', openNotifications);
 
@@ -3625,10 +4241,14 @@ onAuthStateChanged(auth, async (user) => {
     $('#userName').textContent = name;
     $('#userMeta').textContent = [state.profile.department, state.profile.staffId].filter(Boolean).join(' · ') || user.email || '';
     $('#userAvatar').textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'U';
-    // #bd in the address opens the BD & Project calendar (after its password, unless already unlocked in this tab).
-    if (location.hash === '#bd' && isBdUnlocked()) state.calendar = 'bd';
+    // Top management (employee ID + login email): MD Event instead of BD & Project Activity, no password.
+    state.isMd = await isMdAccount(state.profile.staffId, user.email);
+    // #mdo / #md open MDO Event / My Event (top management only). #bd opens the BD & Project calendar (after its
+    // password, unless already unlocked in this tab).
+    if ((location.hash === '#md' || location.hash === '#mdo') && state.isMd) state.calendar = location.hash.slice(1);
+    if (location.hash === '#bd' && !state.isMd && isBdUnlocked()) state.calendar = 'bd';
     applyCalendarChrome();
-    if (location.hash === '#bd' && state.calendar !== 'bd') setTimeout(() => switchCalendar('bd'), 0);
+    if (location.hash === '#bd' && !state.isMd && state.calendar !== 'bd') setTimeout(() => switchCalendar('bd'), 0);
     loadView();
     refreshToday();
     loadNotifications();
